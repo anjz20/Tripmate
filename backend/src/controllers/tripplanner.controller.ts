@@ -1,0 +1,45 @@
+import { Request, Response } from 'express';
+import { TripPlanRequest, Itinerary } from '../types';
+import { mockDefaultItinerary } from '../data/itineraries.data';
+
+export const generateItinerary = (req: Request, res: Response) => {
+  const {
+    budget = 1000,
+    duration = 'Half day',
+    moods = ['Nature'],
+    companion = 'Solo',
+    transport = 'Walk / Auto',
+    notes,
+    city = 'Cuttack',
+  }: TripPlanRequest = req.body;
+
+  const numericBudget =
+    typeof budget === 'number' ? budget : parseInt(budget.toString().replace(/[^0-9]/g, ''), 10) || 1000;
+
+  const estimatedExpense = Math.round(numericBudget * 0.85);
+  const remainingBuffer = numericBudget - estimatedExpense;
+
+  const tailoredItinerary: Itinerary = {
+    ...mockDefaultItinerary,
+    id: `itin-${Date.now()}`,
+    title: `Your ${duration} in ${city}`,
+    allocatedBudget: numericBudget,
+    estimatedExpense,
+    remainingBuffer,
+    budgetUtilizationPercent: Math.round((estimatedExpense / numericBudget) * 100),
+    expenseBreakdown: {
+      transport: Math.round(estimatedExpense * 0.22),
+      food: Math.round(estimatedExpense * 0.48),
+      entry: Math.round(estimatedExpense * 0.3),
+    },
+    curatorsTip: notes
+      ? `Special request noted: "${notes}". Optimized for ${companion} traveler using ${transport}.`
+      : mockDefaultItinerary.curatorsTip,
+  };
+
+  return res.json({
+    success: true,
+    message: 'Itinerary generated successfully by TripMate AI Concierge',
+    itinerary: tailoredItinerary,
+  });
+};

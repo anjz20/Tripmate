@@ -1,0 +1,20 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const auth_routes_1 = __importDefault(require("./auth.routes"));
+const places_routes_1 = __importDefault(require("./places.routes"));
+const tripplanner_routes_1 = __importDefault(require("./tripplanner.routes"));
+const itinerary_routes_1 = __importDefault(require("./itinerary.routes"));
+const chatbot_routes_1 = __importDefault(require("./chatbot.routes"));
+const community_routes_1 = __importDefault(require("./community.routes"));
+const apiRouter = (0, express_1.Router)();
+apiRouter.use('/auth', auth_routes_1.default);
+apiRouter.use('/places', places_routes_1.default);
+apiRouter.use('/planner', tripplanner_routes_1.default);
+apiRouter.use('/itineraries', itinerary_routes_1.default);
+apiRouter.use('/chatbot', chatbot_routes_1.default);
+apiRouter.use('/community', community_routes_1.default);
+exports.default = apiRouter;

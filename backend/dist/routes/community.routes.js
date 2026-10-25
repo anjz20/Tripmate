@@ -1,0 +1,10 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const community_controller_1 = require("../controllers/community.controller");
+const router = (0, express_1.Router)();
+router.get('/', community_controller_1.getPosts);
+router.post('/', community_controller_1.createPost);
+router.post('/:id/like', community_controller_1.likePost);
+router.post('/:id/bookmark', community_controller_1.bookmarkPost);
+exports.default = router;
