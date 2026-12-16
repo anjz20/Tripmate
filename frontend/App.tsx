@@ -14,10 +14,7 @@ import { colors } from './src/theme';
 function App() {
   return (
     <SafeAreaProvider>
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor={colors.background}
-      />
+      <StatusBar barStyle="dark-content" />
       <View style={styles.container}>
         <AppNavigator />
       </View>
