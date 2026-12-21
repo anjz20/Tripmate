@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -8,12 +8,9 @@ import {
   StyleSheet,
   Alert,
   Share,
+  StatusBar,
 } from 'react-native';
-import { colors, typography, spacing } from '../theme';
-import { AppHeader } from '../components/AppHeader';
-import { Button } from '../components/Button';
-import { api } from '../services/api';
-import { Place, RootScreenName } from '../types';
+import { RootScreenName } from '../types';
 
 interface PlaceDetailsScreenProps {
   onNavigate: (screen: RootScreenName, params?: any) => void;
@@ -21,270 +18,219 @@ interface PlaceDetailsScreenProps {
   placeId?: string;
 }
 
+const GALLERY_IMAGES = [
+  'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=400&q=80',
+  'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=400&q=80',
+  'https://images.unsplash.com/photo-1545569341-9eb8b30979d9?auto=format&fit=crop&w=400&q=80',
+];
+
 export const PlaceDetailsScreen: React.FC<PlaceDetailsScreenProps> = ({
   onNavigate,
-  onOpenSwitcher,
-  placeId = 'barabati-fort',
 }) => {
-  const [place, setPlace] = useState<Place | null>(null);
   const [isFavorited, setIsFavorited] = useState(false);
-  const [isAddedToTrip, setIsAddedToTrip] = useState(false);
-
-  useEffect(() => {
-    loadPlaceDetails();
-  }, [placeId]);
-
-  const loadPlaceDetails = async () => {
-    const data = await api.getPlaceById(placeId);
-    setPlace(data);
-  };
+  const [isPlayingAudio, setIsPlayingAudio] = useState(false);
 
   const handleShare = async () => {
     try {
       await Share.share({
-        title: place?.name || 'Place Details',
-        message: `Exploring ${place?.name} in Cuttack with TripMate AI!`,
+        message: 'Check out Kiyomizu-dera Temple in Kyoto on TripMate AI!',
       });
-    } catch (e) {}
+    } catch {
+      // ignore share cancel
+    }
   };
-
-  const handleAddToItinerary = () => {
-    setIsAddedToTrip(true);
-    Alert.alert(
-      'Added to Itinerary!',
-      `${place?.name || 'This stop'} has been added to your Cuttack journey.`,
-      [
-        { text: 'Keep Browsing', style: 'cancel' },
-        { text: 'View Itinerary', onPress: () => onNavigate('Itinerary') },
-      ]
-    );
-  };
-
-  if (!place) {
-    return (
-      <View style={styles.loadingContainer}>
-        <Text style={styles.loadingText}>Curating place field notes...</Text>
-      </View>
-    );
-  }
 
   return (
     <View style={styles.container}>
-      <AppHeader
-        title="Destination Detail"
-        showBack
-        onBack={() => onNavigate('Home')}
-        onOpenSwitcher={onOpenSwitcher}
-        rightAction={
-          <View style={styles.headerActions}>
-            <TouchableOpacity
-              style={styles.headerActionBtn}
-              onPress={handleShare}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.headerActionIcon}>↗</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.headerActionBtn}
-              onPress={() => setIsFavorited(!isFavorited)}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.headerActionIcon}>
-                {isFavorited ? '❤️' : '🤍'}
-              </Text>
-            </TouchableOpacity>
-          </View>
-        }
-      />
+      <StatusBar barStyle="light-content" />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Hero Visual Section */}
-        <View style={styles.heroImageContainer}>
-          <Image source={{ uri: place.imageUrl }} style={styles.heroImage} />
-          <View style={styles.curatorsBadge}>
-            <Text style={styles.curatorsBadgeIcon}>✦</Text>
-            <Text style={styles.curatorsBadgeText}>Curator's Pick</Text>
+        {/* Hero Image with Floating Action Buttons */}
+        <View style={styles.heroWrap}>
+          <Image
+            source={{
+              uri: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1000&q=80',
+            }}
+            style={styles.heroImage}
+          />
+          <View style={styles.heroTopActions}>
+            <TouchableOpacity
+              style={styles.circleActionBtn}
+              onPress={() => onNavigate('Home')}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.circleActionIcon}>←</Text>
+            </TouchableOpacity>
+
+            <View style={styles.heroRightActions}>
+              <TouchableOpacity
+                style={styles.circleActionBtn}
+                onPress={() => setIsFavorited((prev) => !prev)}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.circleActionIcon}>
+                  {isFavorited ? '♥' : '♡'}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.circleActionBtn}
+                onPress={handleShare}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.circleActionIcon}>↗</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
 
-        {/* Identity & Editorial Meta */}
-        <View style={styles.metaSection}>
-          <Text style={styles.placeName}>{place.name}</Text>
-          <View style={styles.locationRow}>
-            <Text style={styles.locationIcon}>📍</Text>
-            <Text style={styles.locationText}>{place.location}</Text>
-          </View>
-
-          {/* Rating & Local Gem Badge */}
-          <View style={styles.badgesRow}>
-            <View style={styles.ratingBadge}>
-              <Text style={styles.starIcon}>★</Text>
-              <Text style={styles.ratingValue}>{place.rating}</Text>
-              <Text style={styles.ratingCount}>({place.reviewCount})</Text>
+        <View style={styles.body}>
+          {/* Badge & Rating Row */}
+          <View style={styles.badgeRow}>
+            <View style={styles.unescoPill}>
+              <Text style={styles.unescoText}>UNESCO Heritage</Text>
             </View>
-
-            <View style={styles.gemBadge}>
-              <Text style={styles.gemText}>Local Gem</Text>
+            <View style={styles.ratingRow}>
+              <Text style={styles.ratingStar}>★</Text>
+              <Text style={styles.ratingScore}>4.9</Text>
+              <Text style={styles.ratingCount}>(2,430 reviews)</Text>
             </View>
           </View>
 
-          {/* Editorial Synopsis */}
-          <Text style={styles.synopsisText}>{place.description}</Text>
-        </View>
-
-        {/* Quick Facts Bar (3 Metrics) */}
-        <View style={styles.factsGrid}>
-          <View style={styles.factCard}>
-            <Text style={styles.factIcon}>⏱</Text>
-            <Text style={styles.factLabel}>DURATION</Text>
-            <Text style={styles.factValue}>{place.duration}</Text>
-          </View>
-
-          <View style={styles.factCard}>
-            <Text style={styles.factIcon}>🎟️</Text>
-            <Text style={styles.factLabel}>ENTRY</Text>
-            <Text style={[styles.factValue, styles.freeEntry]}>
-              {place.entryFee}
+          {/* Title & Address */}
+          <Text style={styles.title}>Kiyomizu-dera Temple</Text>
+          <View style={styles.addressRow}>
+            <Text style={styles.addressPin}>📍</Text>
+            <Text style={styles.addressText}>
+              1-294 Kiyomizu, Higashiyama Ward, Kyoto
             </Text>
           </View>
 
-          <View style={styles.factCard}>
-            <Text style={styles.factIcon}>🌅</Text>
-            <Text style={styles.factLabel}>BEST TIME</Text>
-            <Text style={styles.factValue}>{place.bestTime}</Text>
-          </View>
-        </View>
-
-        {/* Map Preview & Route Card */}
-        <View style={styles.mapCard}>
-          <View style={styles.mapPlaceholder}>
-            <Text style={styles.mapPinIcon}>🗺️</Text>
-            <View style={styles.routeTagPill}>
-              <View style={styles.pulseDot} />
-              <Text style={styles.routeTagText}>
-                Route calibrated from Cuttack Junction
-              </Text>
+          {/* 3-Column Info Cards */}
+          <View style={styles.infoGrid}>
+            <View style={styles.infoCard}>
+              <Text style={styles.infoIcon}>🕒</Text>
+              <Text style={styles.infoLabel}>Hours</Text>
+              <Text style={styles.infoValue}>06:00–18:00</Text>
+            </View>
+            <View style={styles.infoCard}>
+              <Text style={styles.infoIcon}>🎫</Text>
+              <Text style={styles.infoLabel}>Entry fee</Text>
+              <Text style={styles.infoValue}>¥400</Text>
+            </View>
+            <View style={styles.infoCard}>
+              <Text style={styles.infoIcon}>🌅</Text>
+              <Text style={styles.infoLabel}>Best time</Text>
+              <Text style={styles.infoValue}>06:30 AM</Text>
             </View>
           </View>
 
-          <View style={styles.routeActionRow}>
-            <View style={styles.routeLeft}>
-              <Text style={styles.transitIcon}>🛺</Text>
-              <Text style={styles.transitText}>12 mins by Auto-rickshaw</Text>
-            </View>
-            <Text style={styles.openMapArrow}>↗</Text>
-          </View>
-        </View>
-
-        {/* Curated Field Notes / Practicalities */}
-        <View style={styles.sectionWrap}>
-          <View style={styles.sectionHeadingRow}>
-            <Text style={styles.sectionHeading}>A few things to know</Text>
-            <Text style={styles.sectionTag}>FIELD NOTES</Text>
-          </View>
-
-          <View style={styles.fieldNotesList}>
-            {place.fieldNotes?.map((note, idx) => (
-              <View key={idx} style={styles.noteItem}>
-                <View style={styles.noteIconFrame}>
-                  <Text style={styles.noteBoxIcon}>🌿</Text>
-                </View>
-                <View style={styles.noteContent}>
-                  <Text style={styles.noteTitle}>{note.title}</Text>
-                  <Text style={styles.noteDescription}>{note.description}</Text>
-                </View>
+          {/* Audio Field Guide */}
+          <TouchableOpacity
+            style={styles.audioCard}
+            onPress={() => setIsPlayingAudio((prev) => !prev)}
+            activeOpacity={0.85}
+          >
+            <View style={styles.audioLeft}>
+              <View style={styles.playCircle}>
+                <Text style={styles.playIcon}>
+                  {isPlayingAudio ? '❚❚' : '▶'}
+                </Text>
               </View>
+              <View>
+                <Text style={styles.audioTitle}>Audio Field Guide</Text>
+                <Text style={styles.audioSub}>
+                  3 min · Architecture & timber joinery
+                </Text>
+              </View>
+            </View>
+            <Text style={styles.headphoneIcon}>🎧</Text>
+          </TouchableOpacity>
+
+          {/* About the destination */}
+          <Text style={styles.sectionTitle}>About the destination</Text>
+          <Text style={styles.aboutText}>
+            Perched on the wooded slopes of Mount Otowa, Kiyomizu-dera is
+            celebrated for its sweeping wooden stage built in 1633 without a
+            single iron nail.
+          </Text>
+
+          {/* History & facts */}
+          <View style={styles.historyCard}>
+            <Text style={styles.historyTitle}>📜 History & facts</Text>
+            <Text style={styles.historyBullet}>
+              • Founded in 778 AD beside the Otowa Waterfall.
+            </Text>
+            <Text style={styles.historyBullet}>
+              • Interlocking zelkova pillars absorb seismic motion naturally.
+            </Text>
+          </View>
+
+          {/* Photo gallery */}
+          <Text style={styles.sectionTitle}>Photo gallery</Text>
+          <View style={styles.galleryRow}>
+            {GALLERY_IMAGES.map((uri, idx) => (
+              <Image
+                key={idx}
+                source={{ uri }}
+                style={styles.galleryImage}
+              />
             ))}
           </View>
-        </View>
 
-        {/* Voices from the Grounds (Explorer Quotes) */}
-        {place.quotes && place.quotes.length > 0 ? (
-          <View style={styles.sectionWrap}>
-            <View style={styles.sectionHeadingRow}>
-              <Text style={styles.sectionHeading}>Voices from the Grounds</Text>
-              <Text style={styles.sectionTag}>EXPLORERS</Text>
-            </View>
+          {/* Traveller notes */}
+          <View style={styles.notesHeader}>
+            <Text style={styles.sectionTitle}>Traveller notes</Text>
+            <TouchableOpacity activeOpacity={0.7}>
+              <Text style={styles.readAllText}>Read all</Text>
+            </TouchableOpacity>
+          </View>
 
-            <View style={styles.quotesList}>
-              {place.quotes.map((q, idx) => (
-                <View key={idx} style={styles.quoteCard}>
-                  <Text style={styles.quoteText}>“{q.quote}”</Text>
-                  <View style={styles.quoteAuthorRow}>
-                    <Text style={styles.quoteAuthor}>— {q.author}</Text>
-                    <Text style={styles.quoteRole}>{q.role}</Text>
-                  </View>
+          <View style={styles.noteCard}>
+            <View style={styles.noteTopRow}>
+              <View style={styles.noteAuthorRow}>
+                <Image
+                  source={{
+                    uri: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80',
+                  }}
+                  style={styles.noteAvatar}
+                />
+                <View>
+                  <Text style={styles.noteAuthor}>Elena Vance</Text>
+                  <Text style={styles.noteDate}>Visited Oct 2026</Text>
                 </View>
-              ))}
+              </View>
+              <Text style={styles.noteScore}>5.0</Text>
             </View>
+            <Text style={styles.noteQuote}>
+              Arrive right at 06:15 when mist still sits in the valley. The walk
+              down Ninenzaka for morning coffee is unforgettable.
+            </Text>
           </View>
-        ) : null}
-
-        {/* Pair with Nearby Sites */}
-        <View style={styles.sectionWrap}>
-          <View style={styles.sectionHeadingRow}>
-            <Text style={styles.sectionHeading}>Pair with nearby sites</Text>
-            <Text style={styles.seeMapText}>Map view</Text>
-          </View>
-
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            <TouchableOpacity
-              style={styles.nearbyCard}
-              onPress={() => onNavigate('PlaceDetails', { placeId: 'maritime-museum' })}
-            >
-              <Image
-                source={{
-                  uri: 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=400&q=80',
-                }}
-                style={styles.nearbyImg}
-              />
-              <View style={styles.nearbyInfo}>
-                <Text style={styles.nearbyTitle}>Odisha State Maritime Museum</Text>
-                <Text style={styles.nearbySub}>10 mins away • Entry: ₹20</Text>
-              </View>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.nearbyCard}
-              onPress={() => onNavigate('PlaceDetails', { placeId: 'naraj-barrage' })}
-            >
-              <Image
-                source={{
-                  uri: 'https://images.unsplash.com/photo-1518495973542-4542c06a5843?auto=format&fit=crop&w=400&q=80',
-                }}
-                style={styles.nearbyImg}
-              />
-              <View style={styles.nearbyInfo}>
-                <Text style={styles.nearbyTitle}>Naraj River Sunset</Text>
-                <Text style={styles.nearbySub}>15 mins away • Free entry</Text>
-              </View>
-            </TouchableOpacity>
-          </ScrollView>
         </View>
       </ScrollView>
 
-      {/* Sticky Bottom Concierge Action Dock */}
-      <View style={styles.bottomDock}>
-        <View style={styles.dockStatus}>
-          <View style={styles.openNowRow}>
-            <View style={styles.greenPulse} />
-            <Text style={styles.openNowText}>Open Now</Text>
-          </View>
-          <Text style={styles.heritageEntryText}>Free heritage entry</Text>
-        </View>
+      {/* Sticky Bottom CTA Bar */}
+      <View style={styles.bottomBar}>
+        <TouchableOpacity
+          style={styles.addBtn}
+          onPress={() => {
+            Alert.alert('Added', 'Kiyomizu-dera Temple added to your itinerary.');
+            onNavigate('Itinerary');
+          }}
+          activeOpacity={0.9}
+        >
+          <Text style={styles.addBtnText}>🔖  Add to Itinerary</Text>
+        </TouchableOpacity>
 
         <TouchableOpacity
-          style={[styles.addBtn, isAddedToTrip && styles.addBtnActive]}
-          onPress={handleAddToItinerary}
-          activeOpacity={0.88}
+          style={styles.navBtn}
+          onPress={() => Alert.alert('Navigation', 'Opening route to Kiyomizu-dera Temple...')}
+          activeOpacity={0.85}
         >
-          <Text style={styles.addBtnIcon}>{isAddedToTrip ? '✓' : '+'}</Text>
-          <Text style={styles.addBtnText}>
-            {isAddedToTrip ? 'Added to Trip' : 'Add to itinerary'}
-          </Text>
+          <Text style={styles.navBtnText}>🧭  Navigate</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -294,422 +240,303 @@ export const PlaceDetailsScreen: React.FC<PlaceDetailsScreenProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
-  },
-  loadingContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.background,
-  },
-  loadingText: {
-    ...typography.bodyMd,
-    color: colors.secondary,
-  },
-  headerActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  headerActionBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: colors.surfaceContainerLowest,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerActionIcon: {
-    fontSize: 16,
-    color: colors.primary,
+    backgroundColor: '#F7F5F0',
   },
   scrollContent: {
-    paddingBottom: 110,
+    paddingBottom: 100,
   },
-  heroImageContainer: {
-    width: '100%',
-    height: 280,
+  heroWrap: {
     position: 'relative',
-    backgroundColor: colors.surfaceContainer,
   },
   heroImage: {
     width: '100%',
-    height: '100%',
+    height: 260,
   },
-  curatorsBadge: {
+  heroTopActions: {
     position: 'absolute',
-    bottom: 16,
-    left: spacing.margin,
+    top: 46,
+    left: 16,
+    right: 16,
     flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 9999,
-    backgroundColor: 'rgba(218, 230, 215, 0.95)',
-    gap: 5,
   },
-  curatorsBadgeIcon: {
-    fontSize: 12,
-    color: colors.primary,
-  },
-  curatorsBadgeText: {
-    ...typography.labelMd,
-    color: colors.onSecondaryContainer,
-    fontWeight: '700',
-  },
-  metaSection: {
-    paddingHorizontal: spacing.margin,
-    paddingTop: 18,
-    gap: 8,
-  },
-  placeName: {
-    ...typography.headlineLg,
-    color: colors.primary,
-  },
-  locationRow: {
+  heroRightActions: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  locationIcon: {
-    fontSize: 14,
-  },
-  locationText: {
-    ...typography.bodySm,
-    color: colors.onSurfaceVariant,
-  },
-  badgesRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
     gap: 10,
-    marginTop: 4,
   },
-  ratingBadge: {
-    flexDirection: 'row',
+  circleActionBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: 'rgba(247, 245, 240, 0.92)',
     alignItems: 'center',
-    backgroundColor: colors.surfaceContainerLow,
+    justifyContent: 'center',
+  },
+  circleActionIcon: {
+    fontSize: 16,
+    color: '#16231D',
+    fontWeight: '600',
+  },
+  body: {
+    paddingHorizontal: 18,
+    paddingTop: 18,
+  },
+  badgeRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  unescoPill: {
+    backgroundColor: '#DCEFE0',
+    borderRadius: 14,
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 8,
+  },
+  unescoText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#133C2D',
+  },
+  ratingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 4,
   },
-  starIcon: {
-    color: colors.tertiaryContainer,
-    fontSize: 14,
+  ratingStar: {
+    fontSize: 13,
+    color: '#D97706',
   },
-  ratingValue: {
-    ...typography.labelMd,
-    color: colors.onSurface,
+  ratingScore: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#16231D',
   },
   ratingCount: {
-    ...typography.bodySm,
-    color: colors.secondary,
     fontSize: 11,
+    color: '#6B726E',
   },
-  gemBadge: {
-    backgroundColor: colors.secondaryContainer,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 8,
+  title: {
+    fontSize: 26,
+    fontWeight: '700',
+    color: '#16231D',
+    fontFamily: 'serif',
+    marginBottom: 6,
   },
-  gemText: {
-    ...typography.labelMd,
-    color: colors.primary,
-  },
-  synopsisText: {
-    ...typography.bodyMd,
-    color: colors.onSurfaceVariant,
-    lineHeight: 23,
-    marginTop: 6,
-  },
-  factsGrid: {
+  addressRow: {
     flexDirection: 'row',
-    marginHorizontal: spacing.margin,
-    marginTop: 20,
-    gap: 10,
+    alignItems: 'center',
+    gap: 4,
+    marginBottom: 16,
   },
-  factCard: {
+  addressPin: {
+    fontSize: 12,
+  },
+  addressText: {
+    fontSize: 12,
+    color: '#6B726E',
+  },
+  infoGrid: {
+    flexDirection: 'row',
+    gap: 10,
+    marginBottom: 16,
+  },
+  infoCard: {
     flex: 1,
-    backgroundColor: colors.surfaceContainerLowest,
+    backgroundColor: '#EFECE6',
     borderRadius: 14,
     padding: 12,
-    alignItems: 'center',
-    shadowColor: '#232A25',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-    elevation: 2,
   },
-  factIcon: {
+  infoIcon: {
+    fontSize: 14,
+    marginBottom: 6,
+  },
+  infoLabel: {
+    fontSize: 11,
+    color: '#6B726E',
+    marginBottom: 2,
+  },
+  infoValue: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#16231D',
+  },
+  audioCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#DCEFE0',
+    borderRadius: 16,
+    padding: 14,
+    marginBottom: 20,
+  },
+  audioLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  playCircle: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#133C2D',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  playIcon: {
+    fontSize: 12,
+    color: '#FFFFFF',
+  },
+  audioTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#16231D',
+  },
+  audioSub: {
+    fontSize: 11,
+    color: '#3B5246',
+    marginTop: 2,
+  },
+  headphoneIcon: {
+    fontSize: 16,
+  },
+  sectionTitle: {
     fontSize: 18,
+    fontWeight: '700',
+    color: '#16231D',
+    fontFamily: 'serif',
+    marginBottom: 8,
+  },
+  aboutText: {
+    fontSize: 13,
+    lineHeight: 20,
+    color: '#3B4540',
+    marginBottom: 18,
+  },
+  historyCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#ECE8DF',
+    marginBottom: 20,
+  },
+  historyTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#16231D',
+    fontFamily: 'serif',
+    marginBottom: 10,
+  },
+  historyBullet: {
+    fontSize: 12,
+    lineHeight: 19,
+    color: '#3B4540',
     marginBottom: 4,
   },
-  factLabel: {
-    ...typography.labelSm,
-    fontSize: 10,
-    color: colors.secondary,
-    letterSpacing: 0.5,
-  },
-  factValue: {
-    ...typography.titleMd,
-    color: colors.onSurface,
-    marginTop: 2,
-  },
-  freeEntry: {
-    color: colors.primary,
-    fontWeight: '700',
-  },
-  mapCard: {
-    marginHorizontal: spacing.margin,
-    marginTop: 20,
-    backgroundColor: colors.surfaceContainerLowest,
-    borderRadius: 18,
-    overflow: 'hidden',
-    shadowColor: '#232A25',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    elevation: 2,
-  },
-  mapPlaceholder: {
-    height: 120,
-    backgroundColor: colors.surfaceContainer,
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
-  },
-  mapPinIcon: {
-    fontSize: 32,
-    opacity: 0.4,
-  },
-  routeTagPill: {
-    position: 'absolute',
-    bottom: 10,
-    left: 10,
+  galleryRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 9999,
-    gap: 6,
+    gap: 10,
+    marginBottom: 20,
   },
-  pulseDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: colors.primary,
+  galleryImage: {
+    flex: 1,
+    height: 92,
+    borderRadius: 14,
   },
-  routeTagText: {
-    ...typography.labelSm,
-    fontSize: 11,
-    color: colors.onSurface,
-  },
-  routeActionRow: {
+  notesHeader: {
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
-    padding: spacing.md,
-    backgroundColor: colors.surfaceContainerLow,
+    alignItems: 'center',
+    marginBottom: 8,
   },
-  routeLeft: {
+  readAllText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#16231D',
+  },
+  noteCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: '#ECE8DF',
+  },
+  noteTopRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  noteAuthorRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-  },
-  transitIcon: {
-    fontSize: 16,
-  },
-  transitText: {
-    ...typography.labelMd,
-    color: colors.primary,
-  },
-  openMapArrow: {
-    fontSize: 16,
-    color: colors.primary,
-    fontWeight: 'bold',
-  },
-  sectionWrap: {
-    marginTop: 26,
-    paddingHorizontal: spacing.margin,
-  },
-  sectionHeadingRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-    marginBottom: 12,
-  },
-  sectionHeading: {
-    ...typography.headlineSm,
-    color: colors.onSurface,
-  },
-  sectionTag: {
-    ...typography.labelSm,
-    color: colors.secondary,
-    letterSpacing: 0.8,
-  },
-  seeMapText: {
-    ...typography.labelMd,
-    color: colors.primary,
-    fontWeight: '700',
-  },
-  fieldNotesList: {
     gap: 10,
   },
-  noteItem: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    backgroundColor: colors.surfaceContainerLowest,
-    padding: spacing.md,
-    borderRadius: 16,
-    gap: 12,
+  noteAvatar: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
   },
-  noteIconFrame: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: colors.secondaryContainer,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  noteBoxIcon: {
-    fontSize: 18,
-  },
-  noteContent: {
-    flex: 1,
-  },
-  noteTitle: {
-    ...typography.titleMd,
-    color: colors.onSurface,
-  },
-  noteDescription: {
-    ...typography.bodySm,
-    color: colors.onSurfaceVariant,
-    marginTop: 2,
-    lineHeight: 19,
-  },
-  quotesList: {
-    gap: 12,
-  },
-  quoteCard: {
-    backgroundColor: 'rgba(218, 230, 215, 0.45)',
-    padding: spacing.md,
-    borderRadius: 16,
-    gap: 6,
-  },
-  quoteText: {
-    ...typography.bodyMd,
-    fontStyle: 'italic',
-    color: colors.onSurface,
-    lineHeight: 22,
-  },
-  quoteAuthorRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 4,
-  },
-  quoteAuthor: {
-    ...typography.labelMd,
-    color: colors.primary,
+  noteAuthor: {
+    fontSize: 13,
     fontWeight: '700',
+    color: '#16231D',
   },
-  quoteRole: {
-    ...typography.labelSm,
-    color: colors.secondary,
-  },
-  nearbyCard: {
-    width: 220,
-    backgroundColor: colors.surfaceContainerLowest,
-    borderRadius: 16,
-    overflow: 'hidden',
-    marginRight: 14,
-    shadowColor: '#232A25',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
-  },
-  nearbyImg: {
-    width: '100%',
-    height: 110,
-  },
-  nearbyInfo: {
-    padding: 10,
-  },
-  nearbyTitle: {
-    ...typography.titleMd,
-    fontSize: 14,
-    color: colors.onSurface,
-  },
-  nearbySub: {
-    ...typography.bodySm,
+  noteDate: {
     fontSize: 11,
-    color: colors.secondary,
-    marginTop: 2,
+    color: '#6B726E',
   },
-  bottomDock: {
+  noteScore: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#16231D',
+  },
+  noteQuote: {
+    fontSize: 12,
+    lineHeight: 18,
+    color: '#3B4540',
+  },
+  bottomBar: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.margin,
+    gap: 10,
+    paddingHorizontal: 18,
     paddingVertical: 14,
-    backgroundColor: 'rgba(250, 248, 242, 0.96)',
+    backgroundColor: '#F7F5F0',
     borderTopWidth: 1,
-    borderTopColor: 'rgba(35, 42, 37, 0.06)',
-    shadowColor: '#232A25',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.06,
-    shadowRadius: 16,
-    elevation: 8,
-  },
-  dockStatus: {
-    gap: 2,
-  },
-  openNowRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  greenPulse: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: colors.primary,
-  },
-  openNowText: {
-    ...typography.labelMd,
-    color: colors.primary,
-    fontWeight: '700',
-  },
-  heritageEntryText: {
-    ...typography.bodySm,
-    color: colors.secondary,
+    borderTopColor: '#E8E4DC',
   },
   addBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.primaryContainer,
-    paddingHorizontal: 20,
-    height: 48,
+    flex: 1.5,
+    backgroundColor: '#133C2D',
     borderRadius: 24,
-    gap: 8,
-  },
-  addBtnActive: {
-    backgroundColor: colors.primary,
-  },
-  addBtnIcon: {
-    fontSize: 16,
-    color: '#FFFFFF',
-    fontWeight: 'bold',
+    height: 46,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   addBtnText: {
-    ...typography.labelLg,
+    fontSize: 13,
+    fontWeight: '600',
     color: '#FFFFFF',
-    fontWeight: '700',
+  },
+  navBtn: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 24,
+    height: 46,
+    borderWidth: 1,
+    borderColor: '#D6D2C8',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  navBtnText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#16231D',
   },
 });

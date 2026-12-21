@@ -1,6 +1,12 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { colors, typography } from '../theme';
+import {
+  Home,
+  Compass,
+  Sparkles,
+  MessageSquare,
+  User,
+} from 'lucide-react-native';
 import { RootScreenName } from '../types';
 
 interface BottomNavProps {
@@ -8,65 +14,40 @@ interface BottomNavProps {
   onNavigate: (screen: RootScreenName) => void;
 }
 
-export const BottomNav: React.FC<BottomNavProps> = ({ currentScreen, onNavigate }) => {
-  const tabs = [
-    { name: 'Home' as RootScreenName, label: 'Home', icon: '🏠' },
-    { name: 'PlaceDetails' as RootScreenName, label: 'Explore', icon: '🧭' },
-    { name: 'AITripPlanner' as RootScreenName, label: 'Plan', icon: '✨', isCenter: true },
-    { name: 'Community' as RootScreenName, label: 'Stories', icon: '💬' },
-    { name: 'Chatbot' as RootScreenName, label: 'Concierge', icon: '🤖' },
-  ];
+const TABS: {
+  name: RootScreenName;
+  label: string;
+  Icon: React.ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
+}[] = [
+  { name: 'Home', label: 'Home', Icon: Home },
+  { name: 'PlaceDetails', label: 'Explore', Icon: Compass },
+  { name: 'AITripPlanner', label: 'Plan', Icon: Sparkles },
+  { name: 'Community', label: 'Community', Icon: MessageSquare },
+  { name: 'Login', label: 'Profile', Icon: User },
+];
 
+export const BottomNav: React.FC<BottomNavProps> = ({
+  currentScreen,
+  onNavigate,
+}) => {
   return (
     <View style={styles.navBar}>
-      {tabs.map((tab) => {
-        const isActive = currentScreen === tab.name;
-
-        if (tab.isCenter) {
-          return (
-            <TouchableOpacity
-              key={tab.name}
-              style={styles.centerTabContainer}
-              onPress={() => onNavigate(tab.name)}
-              activeOpacity={0.85}
-            >
-              <View
-                style={[
-                  styles.centerCircle,
-                  isActive && styles.centerCircleActive,
-                ]}
-              >
-                <Text style={styles.centerIcon}>{tab.icon}</Text>
-              </View>
-              <Text
-                style={[
-                  styles.tabLabel,
-                  isActive ? styles.tabLabelActive : styles.tabLabelInactive,
-                ]}
-              >
-                {tab.label}
-              </Text>
-            </TouchableOpacity>
-          );
-        }
+      {TABS.map(({ name, label, Icon }) => {
+        const isActive = currentScreen === name;
+        const color = isActive ? '#133C2D' : '#6B726E';
 
         return (
           <TouchableOpacity
-            key={tab.name}
+            key={label}
             style={styles.tabItem}
-            onPress={() => onNavigate(tab.name)}
-            activeOpacity={0.7}
+            onPress={() => onNavigate(name)}
+            activeOpacity={0.75}
           >
-            <Text style={[styles.tabIcon, isActive && styles.tabIconActive]}>
-              {tab.icon}
-            </Text>
-            <Text
-              style={[
-                styles.tabLabel,
-                isActive ? styles.tabLabelActive : styles.tabLabelInactive,
-              ]}
-            >
-              {tab.label}
+            <View style={[styles.iconWrap, isActive && styles.iconWrapActive]}>
+              <Icon size={20} color={color} strokeWidth={isActive ? 2.2 : 1.8} />
+            </View>
+            <Text style={[styles.tabLabel, isActive && styles.tabLabelActive]}>
+              {label}
             </Text>
           </TouchableOpacity>
         );
@@ -77,73 +58,43 @@ export const BottomNav: React.FC<BottomNavProps> = ({ currentScreen, onNavigate 
 
 const styles = StyleSheet.create({
   navBar: {
-    height: 64,
-    backgroundColor: 'rgba(250, 248, 242, 0.95)',
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(35, 78, 61, 0.08)',
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-around',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderTopWidth: 1,
+    borderTopColor: '#ECE8DF',
+    paddingTop: 8,
+    paddingBottom: 14,
     paddingHorizontal: 8,
-    elevation: 8,
-    shadowColor: '#234E3D',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.06,
-    shadowRadius: 16,
   },
   tabItem: {
     alignItems: 'center',
     justifyContent: 'center',
-    minWidth: 54,
-    paddingVertical: 4,
+    gap: 3,
+    minWidth: 56,
   },
-  tabIcon: {
-    fontSize: 20,
-    marginBottom: 2,
-    opacity: 0.65,
+  iconWrap: {
+    width: 44,
+    height: 30,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  tabIconActive: {
-    opacity: 1,
-    transform: [{ scale: 1.1 }],
+  iconWrapActive: {
+    backgroundColor: '#DCEFE0',
   },
   tabLabel: {
-    ...typography.labelSm,
     fontSize: 10,
-    textTransform: 'uppercase',
-    letterSpacing: 0.4,
+    fontWeight: '500',
+    color: '#6B726E',
   },
   tabLabelActive: {
-    color: colors.primary,
     fontWeight: '700',
-  },
-  tabLabelInactive: {
-    color: colors.secondary,
-    fontWeight: '500',
-  },
-  centerTabContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: -16,
-  },
-  centerCircle: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.secondaryContainer,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#234E3D',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.18,
-    shadowRadius: 8,
-    elevation: 5,
-    borderWidth: 2,
-    borderColor: colors.surfaceContainerLowest,
-  },
-  centerCircleActive: {
-    backgroundColor: colors.primary,
-  },
-  centerIcon: {
-    fontSize: 18,
+    color: '#133C2D',
   },
 });

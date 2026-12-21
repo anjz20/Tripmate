@@ -4,11 +4,9 @@ import {
   Text,
   StyleSheet,
   ImageBackground,
-  ScrollView,
   TouchableOpacity,
+  StatusBar,
 } from 'react-native';
-import { colors, typography, spacing } from '../theme';
-import { Button } from '../components/Button';
 import { RootScreenName } from '../types';
 
 interface SplashScreenProps {
@@ -23,122 +21,62 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
   return (
     <ImageBackground
       source={{
-        uri: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80',
+        uri: 'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=1200&q=80',
       }}
       style={styles.backgroundImage}
       resizeMode="cover"
     >
+      <StatusBar barStyle="light-content" />
       <View style={styles.overlay}>
-        <ScrollView
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-        >
-          {/* Top Brand Navigation */}
-          <View style={styles.topHeader}>
-            <View style={styles.conciergePill}>
-              <View style={styles.activeDot} />
-              <Text style={styles.conciergeText}>CONCIERGE EDITION</Text>
+        {/* Top Brand Header */}
+        <View style={styles.topHeader}>
+          <TouchableOpacity
+            style={styles.brandRow}
+            onPress={onOpenSwitcher}
+            activeOpacity={0.8}
+          >
+            <View style={styles.compassBadge}>
+              <Text style={styles.compassIcon}>🧭</Text>
             </View>
+            <Text style={styles.brandTitle}>TripMate AI</Text>
+          </TouchableOpacity>
 
+          <View style={styles.editionPill}>
+            <Text style={styles.editionText}>Editorial Edition</Text>
+          </View>
+        </View>
+
+        {/* Bottom Editorial Content & CTA */}
+        <View style={styles.bottomSection}>
+          <Text style={styles.eyebrow}>CURATED JOURNEYS</Text>
+
+          <Text style={styles.headline}>
+            Every journey{'\n'}has a story.
+          </Text>
+
+          <Text style={styles.subtitle}>
+            Thoughtful itineraries, quiet local discoveries, and an AI travel
+            concierge crafted for unhurried exploration.
+          </Text>
+
+          <TouchableOpacity
+            style={styles.getStartedBtn}
+            onPress={() => onNavigate('Home')}
+            activeOpacity={0.9}
+          >
+            <Text style={styles.getStartedText}>Get Started  →</Text>
+          </TouchableOpacity>
+
+          <View style={styles.signInRow}>
+            <Text style={styles.signInPrompt}>Already have an account? </Text>
             <TouchableOpacity
-              style={styles.menuBtn}
-              onPress={onOpenSwitcher}
+              onPress={() => onNavigate('Login')}
               activeOpacity={0.7}
             >
-              <Text style={styles.menuIcon}>❖</Text>
+              <Text style={styles.signInLink}>Sign in</Text>
             </TouchableOpacity>
           </View>
-
-          {/* Central Monogram & Editorial Narrative */}
-          <View style={styles.centerSection}>
-            <View style={styles.monogramOuter}>
-              <View style={styles.monogramInner}>
-                <Text style={styles.monogramIcon}>🧭</Text>
-              </View>
-              <View style={styles.sparklePip}>
-                <Text style={styles.sparkleIcon}>✦</Text>
-              </View>
-            </View>
-
-            <Text style={styles.brandTitle}>
-              TripMate <Text style={styles.italicBrand}>AI</Text>
-            </Text>
-
-            <Text style={styles.taglineQuote}>
-              “Every city has a secret pulse.”
-            </Text>
-
-            <Text style={styles.description}>
-              Thoughtful escapes, curated by local intelligence & personal budget.
-            </Text>
-
-            {/* Value Badges */}
-            <View style={styles.badgesRow}>
-              <View style={styles.badgePill}>
-                <Text style={styles.badgeText}>₹ Cuttack & Beyond</Text>
-              </View>
-              <View style={[styles.badgePill, styles.badgeSage]}>
-                <Text style={[styles.badgeText, styles.badgeTextSage]}>
-                  ✓ Local Guides
-                </Text>
-              </View>
-              <View style={styles.badgePill}>
-                <Text style={styles.badgeText}>⚙ Smart Budgeting</Text>
-              </View>
-            </View>
-          </View>
-
-          {/* Bottom Card & CTA */}
-          <View style={styles.bottomSection}>
-            {/* Insider Dispatch Preview Card */}
-            <TouchableOpacity
-              style={styles.previewCard}
-              onPress={() => onNavigate('PlaceDetails')}
-              activeOpacity={0.9}
-            >
-              <View style={styles.previewIconBox}>
-                <Text style={styles.previewBoxIcon}>🌅</Text>
-              </View>
-              <View style={styles.previewContent}>
-                <View style={styles.previewHeaderRow}>
-                  <Text style={styles.previewCategory}>INSIDER DISPATCH</Text>
-                  <View style={styles.newBadge}>
-                    <Text style={styles.newBadgeText}>New Route</Text>
-                  </View>
-                </View>
-                <Text style={styles.previewTitle}>Mahanadi Sunset Tea Trail</Text>
-                <Text style={styles.previewMeta}>
-                  3 artisan spots • Est. budget ₹450 • Slow travel vibe
-                </Text>
-              </View>
-            </TouchableOpacity>
-
-            {/* Buttons */}
-            <View style={styles.actionButtons}>
-              <Button
-                title="Get Started"
-                onPress={() => onNavigate('Home')}
-                trailingIcon="→"
-                variant="primary"
-              />
-
-              <TouchableOpacity
-                style={styles.signInButton}
-                onPress={() => onNavigate('Login')}
-                activeOpacity={0.7}
-              >
-                <Text style={styles.signInText}>
-                  I already have an account •{' '}
-                  <Text style={styles.signInLink}>Sign In</Text>
-                </Text>
-              </TouchableOpacity>
-            </View>
-
-            <Text style={styles.copyrightText}>
-              © 2025 TripMate AI Technologies. Handcrafted with local pride.
-            </Text>
-          </View>
-        </ScrollView>
+        </View>
       </View>
     </ImageBackground>
   );
@@ -152,238 +90,104 @@ const styles = StyleSheet.create({
   },
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(250, 248, 242, 0.88)',
-  },
-  scrollContent: {
-    flexGrow: 1,
+    backgroundColor: 'rgba(12, 22, 18, 0.48)',
     justifyContent: 'space-between',
-    paddingHorizontal: spacing.margin,
-    paddingTop: 16,
-    paddingBottom: 24,
+    paddingTop: 52,
+    paddingBottom: 36,
+    paddingHorizontal: 24,
   },
   topHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  conciergePill: {
+  brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 9999,
-    backgroundColor: colors.surfaceContainerLowest,
-    shadowColor: '#232A25',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
-    elevation: 2,
+    gap: 10,
   },
-  activeDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: colors.primary,
-    marginRight: 6,
-  },
-  conciergeText: {
-    ...typography.labelSm,
-    fontSize: 10,
-    color: colors.secondary,
-    letterSpacing: 1,
-  },
-  menuBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: colors.surfaceContainerLowest,
+  compassBadge: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: '#F5F3EE',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  menuIcon: {
-    fontSize: 18,
-    color: colors.primary,
-  },
-  centerSection: {
-    alignItems: 'center',
-    paddingVertical: 32,
-  },
-  monogramOuter: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: colors.surfaceContainerLowest,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 20,
-    shadowColor: '#232A25',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.1,
-    shadowRadius: 16,
-    elevation: 4,
-    position: 'relative',
-  },
-  monogramInner: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: colors.surfaceContainerLow,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  monogramIcon: {
-    fontSize: 28,
-  },
-  sparklePip: {
-    position: 'absolute',
-    top: -2,
-    right: -2,
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: colors.tertiaryContainer,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  sparkleIcon: {
-    color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: 'bold',
+  compassIcon: {
+    fontSize: 16,
   },
   brandTitle: {
-    ...typography.display,
-    color: colors.onSurface,
-    textAlign: 'center',
-  },
-  italicBrand: {
-    fontStyle: 'italic',
-    color: colors.primary,
-    fontWeight: '400',
-  },
-  taglineQuote: {
-    ...typography.headlineSm,
-    fontStyle: 'italic',
-    color: colors.secondary,
-    textAlign: 'center',
-    marginTop: 6,
-  },
-  description: {
-    ...typography.bodyMd,
-    color: colors.onSurfaceVariant,
-    textAlign: 'center',
-    maxWidth: 290,
-    marginTop: 10,
-    lineHeight: 22,
-  },
-  badgesRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    gap: 8,
-    marginTop: 20,
-  },
-  badgePill: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 9999,
-    backgroundColor: colors.surfaceContainerLowest,
-  },
-  badgeSage: {
-    backgroundColor: colors.secondaryContainer,
-  },
-  badgeText: {
-    ...typography.labelMd,
-    color: colors.onSurface,
-    fontSize: 11,
-  },
-  badgeTextSage: {
-    color: colors.primary,
+    fontSize: 19,
     fontWeight: '700',
+    color: '#FFFFFF',
+    fontFamily: 'serif',
+    letterSpacing: 0.2,
+  },
+  editionPill: {
+    backgroundColor: 'rgba(20, 48, 38, 0.85)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.22)',
+    borderRadius: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+  },
+  editionText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#D8E8DF',
+    letterSpacing: 0.3,
   },
   bottomSection: {
     width: '100%',
-    gap: 16,
   },
-  previewCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: spacing.md,
-    borderRadius: 20,
-    backgroundColor: colors.surfaceContainerLowest,
-    shadowColor: '#232A25',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    elevation: 3,
+  eyebrow: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: 'rgba(255, 255, 255, 0.78)',
+    letterSpacing: 1.8,
+    marginBottom: 10,
   },
-  previewIconBox: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: colors.secondaryContainer,
+  headline: {
+    fontSize: 36,
+    lineHeight: 42,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    fontFamily: 'serif',
+    marginBottom: 14,
+  },
+  subtitle: {
+    fontSize: 14,
+    lineHeight: 21,
+    color: 'rgba(255, 255, 255, 0.86)',
+    marginBottom: 28,
+  },
+  getStartedBtn: {
+    backgroundColor: '#F5F3EE',
+    borderRadius: 28,
+    height: 54,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 12,
+    marginBottom: 18,
   },
-  previewBoxIcon: {
-    fontSize: 22,
+  getStartedText: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#172A22',
   },
-  previewContent: {
-    flex: 1,
-  },
-  previewHeaderRow: {
+  signInRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  previewCategory: {
-    ...typography.labelSm,
-    color: colors.secondary,
-    letterSpacing: 0.5,
-  },
-  newBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 6,
-    backgroundColor: colors.tertiaryFixed,
-  },
-  newBadgeText: {
-    ...typography.labelSm,
-    fontSize: 9,
-    color: colors.tertiary,
-    fontWeight: '700',
-  },
-  previewTitle: {
-    ...typography.titleMd,
-    color: colors.onSurface,
-    marginTop: 2,
-  },
-  previewMeta: {
-    ...typography.bodySm,
-    color: colors.secondary,
-    fontSize: 11,
-    marginTop: 2,
-  },
-  actionButtons: {
-    gap: 10,
-  },
-  signInButton: {
-    paddingVertical: 10,
+    justifyContent: 'center',
     alignItems: 'center',
   },
-  signInText: {
-    ...typography.bodyMd,
-    color: colors.secondary,
+  signInPrompt: {
+    fontSize: 12,
+    color: 'rgba(255, 255, 255, 0.78)',
   },
   signInLink: {
-    ...typography.titleMd,
-    color: colors.primary,
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#FFFFFF',
     textDecorationLine: 'underline',
-  },
-  copyrightText: {
-    ...typography.labelSm,
-    color: colors.outline,
-    textAlign: 'center',
-    fontSize: 10,
   },
 });

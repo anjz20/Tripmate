@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -8,302 +8,332 @@ import {
   Image,
   StyleSheet,
   ImageBackground,
+  StatusBar,
 } from 'react-native';
-import { colors, typography, spacing } from '../theme';
-import { AppHeader } from '../components/AppHeader';
-import { PlaceCard } from '../components/PlaceCard';
-import { Chip } from '../components/Chip';
 import { BottomNav } from '../components/BottomNav';
-import { api } from '../services/api';
-import { Place, RootScreenName } from '../types';
+import { RootScreenName } from '../types';
 
 interface HomeScreenProps {
   onNavigate: (screen: RootScreenName, params?: any) => void;
   onOpenSwitcher?: () => void;
 }
 
+const CATEGORIES = [
+  { label: 'Heritage', icon: '🏛️' },
+  { label: 'Nature', icon: '🌿' },
+  { label: 'Food', icon: '🥢' },
+  { label: 'Adventure', icon: '🥾' },
+];
+
+const TRENDING_PLACES = [
+  {
+    id: 'oaxaca',
+    title: 'Oaxaca',
+    subtitle: 'Mexico · Heritage',
+    rating: '4.8',
+    image:
+      'https://images.unsplash.com/photo-1518638150340-f706e86654de?auto=format&fit=crop&w=600&q=80',
+  },
+  {
+    id: 'dolomites',
+    title: 'Dolomites',
+    subtitle: 'Italy · Nature',
+    rating: '4.9',
+    image:
+      'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80',
+  },
+];
+
+const NEARBY_PLACES = [
+  {
+    id: 'arashiyama',
+    title: 'Arashiyama Grove',
+    distance: 'Bamboo trail · 6.2 km away',
+    meta: 'Open 24 hours · Free entry',
+    image:
+      'https://images.unsplash.com/photo-1545569341-9eb8b30979d9?auto=format&fit=crop&w=300&q=80',
+  },
+  {
+    id: 'camellia',
+    title: 'Camellia Tea House',
+    distance: 'Moss garden · 1.4 km away',
+    meta: '09:00 – 17:30 · ¥1,500',
+    image:
+      'https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&fit=crop&w=300&q=80',
+  },
+];
+
+const RECENTLY_VIEWED = [
+  {
+    id: 'gion',
+    title: 'Gion Alley',
+    city: 'Kyoto',
+    image:
+      'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=300&q=80',
+  },
+  {
+    id: 'uji',
+    title: 'Uji Tea Studio',
+    city: 'Uji',
+    image:
+      'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=300&q=80',
+  },
+];
+
 export const HomeScreen: React.FC<HomeScreenProps> = ({
   onNavigate,
   onOpenSwitcher,
 }) => {
-  const [places, setPlaces] = useState<Place[]>([]);
-  const [selectedMood, setSelectedMood] = useState('Nature');
+  const [selectedCategory, setSelectedCategory] = useState('Heritage');
   const [searchQuery, setSearchQuery] = useState('');
-
-  const moods = [
-    { label: 'Nature', icon: '🌲' },
-    { label: 'Culture', icon: '🏛️' },
-    { label: 'Food', icon: '🍜' },
-    { label: 'Adventure', icon: '🛶' },
-    { label: 'Hidden gems', icon: '✨' },
-  ];
-
-  useEffect(() => {
-    loadPlaces();
-  }, [selectedMood]);
-
-  const loadPlaces = async () => {
-    const data = await api.getPlaces();
-    setPlaces(data);
-  };
-
-  const handlePlacePress = (place: Place) => {
-    onNavigate('PlaceDetails', { placeId: place.id });
-  };
 
   return (
     <View style={styles.container}>
-      <AppHeader
-        title="Home"
-        onOpenSwitcher={onOpenSwitcher}
-      />
+      <StatusBar barStyle="dark-content" />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Top Context & Location Pill */}
-        <View style={styles.topSection}>
-          <View style={styles.locationHeaderRow}>
-            <TouchableOpacity style={styles.locationPill} activeOpacity={0.8}>
-              <Text style={styles.locationIcon}>📍</Text>
-              <Text style={styles.locationText}>Cuttack, Odisha</Text>
-              <Text style={styles.locationChevron}>▾</Text>
+        {/* Top Location & Greeting Header */}
+        <View style={styles.headerRow}>
+          <View>
+            <TouchableOpacity style={styles.locationRow} activeOpacity={0.7}>
+              <Text style={styles.locationPin}>📍</Text>
+              <Text style={styles.locationText}>Kyoto, Japan</Text>
+              <Text style={styles.locationChevron}>⌄</Text>
             </TouchableOpacity>
+            <Text style={styles.headerTitle}>Where to next?</Text>
+          </View>
 
-            <View style={styles.travelerAvatarFrame}>
+          <View style={styles.headerActions}>
+            <TouchableOpacity
+              style={styles.themeBtn}
+              onPress={onOpenSwitcher}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.themeIcon}>☾</Text>
+            </TouchableOpacity>
+            <TouchableOpacity activeOpacity={0.8}>
               <Image
                 source={{
                   uri: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80',
                 }}
-                style={styles.travelerAvatar}
+                style={styles.avatar}
               />
-              <View style={styles.onlinePip} />
-            </View>
-          </View>
-
-          {/* Editorial Greeting & Split Headline */}
-          <View style={styles.greetingGroup}>
-            <Text style={styles.greetingEyebrow}>GOOD MORNING</Text>
-            <Text style={styles.headline}>
-              A little escape,{'\n'}
-              <Text style={styles.italicHeadline}>a lot of memories.</Text>
-            </Text>
-          </View>
-
-          {/* Minimal Search & Filter Bar */}
-          <View style={styles.searchBarRow}>
-            <View style={styles.searchInputWrap}>
-              <Text style={styles.searchIcon}>🔍</Text>
-              <TextInput
-                style={styles.searchInput}
-                placeholder="Where would you love to go?"
-                placeholderTextColor={colors.outline}
-                value={searchQuery}
-                onChangeText={setSearchQuery}
-              />
-            </View>
-            <TouchableOpacity style={styles.tuneButton} activeOpacity={0.8}>
-              <Text style={styles.tuneIcon}>⚙</Text>
             </TouchableOpacity>
           </View>
         </View>
 
-        {/* AI Planner Feature Hero Card */}
-        <View style={styles.heroSection}>
+        {/* Weather & Walkability Card */}
+        <View style={styles.weatherCard}>
+          <View style={styles.weatherLeft}>
+            <View style={styles.weatherIconCircle}>
+              <Text style={styles.weatherEmoji}>☀️</Text>
+            </View>
+            <View>
+              <Text style={styles.weatherTemp}>18°C · Crisp Morning</Text>
+              <Text style={styles.weatherSub}>
+                Ideal for temple walks until 11:00
+              </Text>
+            </View>
+          </View>
+          <Text style={styles.uvText}>UV 3</Text>
+        </View>
+
+        {/* Search Bar */}
+        <View style={styles.searchBar}>
+          <Text style={styles.searchIcon}>🔍</Text>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search cities, temples, or cafés"
+            placeholderTextColor="#8B8E89"
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+          />
+          <TouchableOpacity style={styles.filterBtn} activeOpacity={0.7}>
+            <Text style={styles.filterIcon}>🎛️</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Category Filter Pills */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.categoriesRow}
+        >
+          {CATEGORIES.map((cat) => {
+            const isActive = selectedCategory === cat.label;
+            return (
+              <TouchableOpacity
+                key={cat.label}
+                style={[styles.categoryPill, isActive && styles.categoryPillActive]}
+                onPress={() => setSelectedCategory(cat.label)}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.categoryIcon}>{cat.icon}</Text>
+                <Text
+                  style={[
+                    styles.categoryLabel,
+                    isActive && styles.categoryLabelActive,
+                  ]}
+                >
+                  {cat.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+
+        {/* Editor's Pick Hero Card */}
+        <TouchableOpacity
+          activeOpacity={0.92}
+          onPress={() => onNavigate('PlaceDetails', { placeId: 'kiyomizu' })}
+        >
           <ImageBackground
             source={{
-              uri: 'https://images.unsplash.com/photo-1518495973542-4542c06a5843?auto=format&fit=crop&w=1000&q=80',
+              uri: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1000&q=80',
             }}
-            style={styles.heroCardImage}
-            imageStyle={styles.heroCardImageStyle}
+            style={styles.heroCard}
+            imageStyle={styles.heroCardImage}
           >
-            <View style={styles.heroScrim}>
-              {/* Top Eyebrow Tag */}
+            <View style={styles.heroOverlay}>
               <View style={styles.heroTopRow}>
-                <View style={styles.heroTagPill}>
-                  <Text style={styles.sparkleIcon}>✦</Text>
-                  <Text style={styles.heroTagText}>YOUR PERSONAL TRIP PLANNER</Text>
+                <View style={styles.editorsPickPill}>
+                  <Text style={styles.editorsPickText}>Editor's Pick</Text>
                 </View>
-                <View style={styles.curatedBadge}>
-                  <Text style={styles.curatedBadgeText}>Curated in 2s</Text>
+                <View style={styles.ratingBadge}>
+                  <Text style={styles.ratingStar}>★</Text>
+                  <Text style={styles.ratingValue}>4.9</Text>
                 </View>
               </View>
 
-              {/* Narrative & Action Deck */}
-              <View style={styles.heroBottomDeck}>
-                <Text style={styles.heroTitle}>One day off?</Text>
-                <Text style={styles.heroSubtitle}>
-                  Let AI turn it into something unforgettable.
+              <View>
+                <Text style={styles.heroLocation}>
+                  Higashiyama Ward · Kyoto
                 </Text>
-
-                <View style={styles.heroActionRow}>
-                  <View style={styles.budgetPill}>
-                    <Text style={styles.budgetIcon}>₹</Text>
-                    <Text style={styles.budgetText}>₹1,000 budget</Text>
-                  </View>
-
-                  <TouchableOpacity
-                    style={styles.planDayBtn}
-                    onPress={() => onNavigate('AITripPlanner')}
-                    activeOpacity={0.88}
-                  >
-                    <Text style={styles.planDayText}>Plan my day</Text>
-                    <Text style={styles.planDayArrow}>↗</Text>
-                  </TouchableOpacity>
-                </View>
+                <Text style={styles.heroTitle}>
+                  Kiyomizu-dera & Cedar Hills
+                </Text>
+                <Text style={styles.heroSubtitle}>
+                  Quiet wooden terraces above lantern alleys at dawn.
+                </Text>
               </View>
             </View>
           </ImageBackground>
+        </TouchableOpacity>
+
+        {/* Trending Places */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Trending places</Text>
+          <TouchableOpacity activeOpacity={0.7}>
+            <Text style={styles.seeAllText}>See all</Text>
+          </TouchableOpacity>
         </View>
 
-        {/* Category Moods Section */}
-        <View style={styles.sectionContainer}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>What feels like you today?</Text>
-            <Text style={styles.sectionTag}>MOODS</Text>
-          </View>
-
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.moodsCarousel}
-          >
-            {moods.map((m) => (
-              <Chip
-                key={m.label}
-                label={m.label}
-                icon={m.icon}
-                isSelected={selectedMood === m.label}
-                onPress={() => setSelectedMood(m.label)}
-              />
-            ))}
-          </ScrollView>
-        </View>
-
-        {/* Nearby Destinations Carousel */}
-        <View style={styles.sectionContainer}>
-          <View style={styles.sectionHeader}>
-            <View>
-              <Text style={styles.sectionTitle}>Little escapes nearby</Text>
-              <Text style={styles.sectionSub}>Beautiful places around Cuttack</Text>
-            </View>
-            <TouchableOpacity onPress={() => onNavigate('PlaceDetails')}>
-              <Text style={styles.seeAllText}>See all ({places.length})</Text>
-            </TouchableOpacity>
-          </View>
-
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.cardsCarousel}
-          >
-            {places.map((place) => (
-              <PlaceCard
-                key={place.id}
-                place={place}
-                onPress={handlePlacePress}
-              />
-            ))}
-          </ScrollView>
-        </View>
-
-        {/* Community Section: Local Secrets */}
-        <View style={styles.sectionContainer}>
-          <View style={styles.sectionHeader}>
-            <View>
-              <Text style={styles.sectionTitle}>Local secrets, shared</Text>
-              <Text style={styles.sectionSub}>
-                Whispered tips from people who live here
-              </Text>
-            </View>
+        <View style={styles.trendingGrid}>
+          {TRENDING_PLACES.map((item) => (
             <TouchableOpacity
-              style={styles.addSecretBtn}
-              onPress={() => onNavigate('Community')}
+              key={item.id}
+              style={styles.trendingCard}
+              activeOpacity={0.9}
+              onPress={() => onNavigate('PlaceDetails', { placeId: item.id })}
             >
-              <Text style={styles.addSecretIcon}>+</Text>
+              <View style={styles.trendingImageWrap}>
+                <Image
+                  source={{ uri: item.image }}
+                  style={styles.trendingImage}
+                />
+                <View style={styles.trendingRatingPill}>
+                  <Text style={styles.trendingRatingText}>{item.rating}</Text>
+                </View>
+              </View>
+              <View style={styles.trendingInfo}>
+                <Text style={styles.trendingTitle}>{item.title}</Text>
+                <Text style={styles.trendingSub}>{item.subtitle}</Text>
+              </View>
             </TouchableOpacity>
+          ))}
+        </View>
+
+        {/* Explore Nearby */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Explore nearby</Text>
+          <Text style={styles.withinText}>Within 8 km</Text>
+        </View>
+
+        <View style={styles.nearbyList}>
+          {NEARBY_PLACES.map((place) => (
+            <TouchableOpacity
+              key={place.id}
+              style={styles.nearbyCard}
+              activeOpacity={0.85}
+              onPress={() => onNavigate('PlaceDetails', { placeId: place.id })}
+            >
+              <Image source={{ uri: place.image }} style={styles.nearbyImage} />
+              <View style={styles.nearbyInfo}>
+                <Text style={styles.nearbyTitle}>{place.title}</Text>
+                <Text style={styles.nearbyDistance}>{place.distance}</Text>
+                <Text style={styles.nearbyMeta}>{place.meta}</Text>
+              </View>
+              <Text style={styles.nearbyChevron}>›</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        {/* AI Trip Planner Banner */}
+        <View style={styles.plannerCard}>
+          <View style={styles.plannerTopRow}>
+            <Text style={styles.plannerEyebrow}>AI TRIP PLANNER</Text>
+            <View style={styles.sparkleCircle}>
+              <Text style={styles.sparkleText}>✦</Text>
+            </View>
           </View>
 
-          {/* Secret Item 1 */}
-          <TouchableOpacity
-            style={styles.secretCard}
-            onPress={() => onNavigate('Community')}
-            activeOpacity={0.88}
-          >
-            <Image
-              source={{
-                uri: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=120&q=80',
-              }}
-              style={styles.secretAvatar}
-            />
-            <View style={styles.secretContent}>
-              <View style={styles.secretAuthorRow}>
-                <Text style={styles.secretAuthor}>Priyanka M.</Text>
-                <Text style={styles.secretArea}>Bidanasi</Text>
-              </View>
-              <Text style={styles.secretTitle}>
-                Best Dahibara Aloodum spot near Bidanasi
-              </Text>
-              <Text style={styles.secretQuote}>
-                “Locals queue at 7 AM for the spicy ghugni broth with crushed sev.”
-              </Text>
-              <View style={styles.secretMetaRow}>
-                <Text style={styles.secretStat}>💬 24 comments</Text>
-                <Text style={styles.secretStat}>❤️ 142 saves</Text>
-                <Text style={styles.viewSpotLink}>View spot →</Text>
-              </View>
-            </View>
-          </TouchableOpacity>
+          <Text style={styles.plannerTitle}>
+            Craft a tailored route in seconds
+          </Text>
+          <Text style={styles.plannerSubtitle}>
+            Balance pace, heritage stops, and local dining around your dates.
+          </Text>
 
-          {/* Secret Item 2 */}
           <TouchableOpacity
-            style={styles.secretCard}
-            onPress={() => onNavigate('Community')}
-            activeOpacity={0.88}
+            style={styles.plannerBtn}
+            onPress={() => onNavigate('AITripPlanner')}
+            activeOpacity={0.9}
           >
-            <Image
-              source={{
-                uri: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&q=80',
-              }}
-              style={styles.secretAvatar}
-            />
-            <View style={styles.secretContent}>
-              <View style={styles.secretAuthorRow}>
-                <Text style={styles.secretAuthor}>Rahul P.</Text>
-                <Text style={styles.secretArea}>Barabati Moat</Text>
-              </View>
-              <Text style={styles.secretTitle}>
-                Hidden sunset steps behind Barabati moat
-              </Text>
-              <Text style={styles.secretQuote}>
-                “Bring a book and watch kingfishers dive in total silence.”
-              </Text>
-              <View style={styles.secretMetaRow}>
-                <Text style={styles.secretStat}>💬 18 comments</Text>
-                <Text style={styles.secretStat}>❤️ 96 saves</Text>
-                <Text style={styles.viewSpotLink}>View spot →</Text>
-              </View>
-            </View>
+            <Text style={styles.plannerBtnText}>Plan my trip  →</Text>
           </TouchableOpacity>
         </View>
 
-        {/* Tactile Daily Route Footer Pill */}
-        <View style={styles.footerPillContainer}>
-          <View style={styles.footerPill}>
-            <Text style={styles.footerPillIcon}>🌿</Text>
-            <Text style={styles.footerPillText}>
-              Cuttack curated daily • 32 fresh routes ready
-            </Text>
-          </View>
+        {/* Recently Viewed */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Recently viewed</Text>
         </View>
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.recentRow}
+        >
+          {RECENTLY_VIEWED.map((item) => (
+            <TouchableOpacity
+              key={item.id}
+              style={styles.recentCard}
+              activeOpacity={0.85}
+              onPress={() => onNavigate('PlaceDetails', { placeId: item.id })}
+            >
+              <Image source={{ uri: item.image }} style={styles.recentImage} />
+              <View>
+                <Text style={styles.recentTitle}>{item.title}</Text>
+                <Text style={styles.recentCity}>{item.city}</Text>
+              </View>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
       </ScrollView>
 
-      {/* Fixed Bottom Navigation */}
-      <BottomNav
-        currentScreen="Home"
-        onNavigate={onNavigate}
-      />
+      <BottomNav currentScreen="Home" onNavigate={onNavigate} />
     </View>
   );
 };
@@ -311,389 +341,419 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: '#F7F5F0',
   },
   scrollContent: {
-    paddingBottom: 24,
+    paddingTop: 48,
+    paddingHorizontal: 18,
+    paddingBottom: 100,
   },
-  topSection: {
-    paddingHorizontal: spacing.margin,
-    paddingTop: 14,
-    gap: 12,
-  },
-  locationHeaderRow: {
+  headerRow: {
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
   },
-  locationPill: {
+  locationRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 9999,
-    backgroundColor: colors.surfaceContainerLow,
-    shadowColor: '#232A25',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 1,
     gap: 4,
+    marginBottom: 2,
   },
-  locationIcon: {
-    fontSize: 14,
+  locationPin: {
+    fontSize: 11,
   },
   locationText: {
-    ...typography.labelMd,
-    color: colors.onSurface,
-    fontWeight: '700',
+    fontSize: 12,
+    color: '#6B726E',
+    fontWeight: '500',
   },
   locationChevron: {
     fontSize: 12,
-    color: colors.outline,
+    color: '#6B726E',
   },
-  travelerAvatarFrame: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    position: 'relative',
-  },
-  travelerAvatar: {
-    width: '100%',
-    height: '100%',
-    borderRadius: 19,
-  },
-  onlinePip: {
-    position: 'absolute',
-    bottom: 0,
-    right: 0,
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: colors.primary,
-    borderWidth: 2,
-    borderColor: colors.surface,
-  },
-  greetingGroup: {
-    marginTop: 2,
-  },
-  greetingEyebrow: {
-    ...typography.labelSm,
-    fontSize: 11,
-    letterSpacing: 1.5,
-    color: colors.outline,
+  headerTitle: {
+    fontSize: 28,
     fontWeight: '700',
+    color: '#16231D',
+    fontFamily: 'serif',
   },
-  headline: {
-    ...typography.headlineLg,
-    color: colors.onSurface,
-    marginTop: 4,
-    lineHeight: 34,
-  },
-  italicHeadline: {
-    fontStyle: 'italic',
-    color: colors.primary,
-    fontWeight: '500',
-  },
-  searchBarRow: {
+  headerActions: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    marginTop: 6,
   },
-  searchInputWrap: {
-    flex: 1,
+  themeBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#EFECE6',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  themeIcon: {
+    fontSize: 16,
+    color: '#3B4540',
+  },
+  avatar: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+  },
+  weatherCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surfaceContainerLowest,
-    borderRadius: 9999,
-    paddingHorizontal: 16,
+    justifyContent: 'space-between',
+    backgroundColor: '#EFECE6',
+    borderRadius: 16,
+    padding: 12,
+    marginBottom: 14,
+  },
+  weatherLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  weatherIconCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#F6E8DE',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  weatherEmoji: {
+    fontSize: 16,
+  },
+  weatherTemp: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#16231D',
+  },
+  weatherSub: {
+    fontSize: 11,
+    color: '#6B726E',
+    marginTop: 1,
+  },
+  uvText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#6B726E',
+  },
+  searchBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 26,
+    borderWidth: 1,
+    borderColor: '#E8E4DC',
+    paddingLeft: 14,
+    paddingRight: 6,
     height: 48,
-    shadowColor: '#232A25',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.06,
-    shadowRadius: 14,
-    elevation: 3,
+    marginBottom: 14,
   },
   searchIcon: {
-    fontSize: 16,
+    fontSize: 14,
     marginRight: 8,
   },
   searchInput: {
     flex: 1,
-    height: 48,
-    ...typography.bodyMd,
-    color: colors.onSurface,
+    fontSize: 13,
+    color: '#16231D',
   },
-  tuneButton: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: colors.surfaceContainerLowest,
+  filterBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#F2EFE9',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#232A25',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.06,
-    shadowRadius: 14,
-    elevation: 3,
   },
-  tuneIcon: {
-    fontSize: 18,
-    color: colors.onSurfaceVariant,
+  filterIcon: {
+    fontSize: 14,
   },
-  heroSection: {
-    paddingHorizontal: spacing.margin,
-    marginTop: 22,
+  categoriesRow: {
+    gap: 8,
+    paddingBottom: 16,
+  },
+  categoryPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E8E4DC',
+    borderRadius: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
+  categoryPillActive: {
+    backgroundColor: '#133C2D',
+    borderColor: '#133C2D',
+  },
+  categoryIcon: {
+    fontSize: 13,
+  },
+  categoryLabel: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#16231D',
+  },
+  categoryLabelActive: {
+    color: '#FFFFFF',
+  },
+  heroCard: {
+    height: 240,
+    borderRadius: 22,
+    overflow: 'hidden',
+    marginBottom: 22,
   },
   heroCardImage: {
-    width: '100%',
-    minHeight: 280,
-    borderRadius: 24,
-    overflow: 'hidden',
+    borderRadius: 22,
   },
-  heroCardImageStyle: {
-    borderRadius: 24,
-  },
-  heroScrim: {
+  heroOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(8, 55, 39, 0.65)',
-    padding: spacing.lg,
+    backgroundColor: 'rgba(12, 22, 18, 0.36)',
+    padding: 16,
     justifyContent: 'space-between',
   },
   heroTopRow: {
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
-  },
-  heroTagPill: {
-    flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 9999,
-    gap: 5,
   },
-  sparkleIcon: {
-    fontSize: 10,
-    color: colors.tertiaryContainer,
-  },
-  heroTagText: {
-    ...typography.labelSm,
-    fontSize: 10,
-    color: colors.primary,
-    fontWeight: '700',
-    letterSpacing: 0.5,
-  },
-  curatedBadge: {
+  editorsPickPill: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 9999,
-    backgroundColor: 'rgba(255, 255, 255, 0.25)',
   },
-  curatedBadgeText: {
-    ...typography.labelSm,
-    fontSize: 10,
+  editorsPickText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#16231D',
+  },
+  ratingBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  ratingStar: {
+    fontSize: 12,
+    color: '#F59E0B',
+  },
+  ratingValue: {
+    fontSize: 12,
+    fontWeight: '700',
     color: '#FFFFFF',
   },
-  heroBottomDeck: {
-    gap: 4,
+  heroLocation: {
+    fontSize: 11,
+    color: 'rgba(255, 255, 255, 0.85)',
+    marginBottom: 4,
   },
   heroTitle: {
-    ...typography.headlineMd,
+    fontSize: 22,
+    fontWeight: '700',
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontFamily: 'serif',
+    marginBottom: 4,
   },
   heroSubtitle: {
-    ...typography.bodyMd,
-    color: 'rgba(255, 255, 255, 0.85)',
-  },
-  heroActionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 14,
-  },
-  budgetPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 9999,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    gap: 4,
-  },
-  budgetIcon: {
-    fontSize: 14,
-    color: colors.primaryFixed,
-    fontWeight: 'bold',
-  },
-  budgetText: {
-    ...typography.labelMd,
-    color: '#FFFFFF',
-  },
-  planDayBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.surfaceContainerLowest,
-    paddingHorizontal: 16,
-    paddingVertical: 9,
-    borderRadius: 9999,
-    gap: 6,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 6,
-    elevation: 3,
-  },
-  planDayText: {
-    ...typography.labelLg,
-    color: colors.primary,
-    fontWeight: '700',
-  },
-  planDayArrow: {
-    fontSize: 14,
-    color: colors.primary,
-    fontWeight: 'bold',
-  },
-  sectionContainer: {
-    marginTop: 26,
+    fontSize: 12,
+    color: 'rgba(255, 255, 255, 0.88)',
   },
   sectionHeader: {
     flexDirection: 'row',
-    alignItems: 'baseline',
     justifyContent: 'space-between',
-    paddingHorizontal: spacing.margin,
+    alignItems: 'center',
     marginBottom: 12,
   },
   sectionTitle: {
-    ...typography.headlineSm,
-    color: colors.onSurface,
-  },
-  sectionTag: {
-    ...typography.labelSm,
-    color: colors.outline,
-    letterSpacing: 0.8,
-  },
-  sectionSub: {
-    ...typography.bodySm,
-    color: colors.outline,
-    marginTop: 2,
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#16231D',
+    fontFamily: 'serif',
   },
   seeAllText: {
-    ...typography.labelMd,
-    color: colors.primary,
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#16231D',
+  },
+  withinText: {
+    fontSize: 11,
+    color: '#6B726E',
+  },
+  trendingGrid: {
+    flexDirection: 'row',
+    gap: 12,
+    marginBottom: 22,
+  },
+  trendingCard: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: '#ECE8DF',
+  },
+  trendingImageWrap: {
+    position: 'relative',
+  },
+  trendingImage: {
+    width: '100%',
+    height: 120,
+  },
+  trendingRatingPill: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 10,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+  },
+  trendingRatingText: {
+    fontSize: 11,
     fontWeight: '700',
+    color: '#16231D',
   },
-  moodsCarousel: {
-    paddingHorizontal: spacing.margin,
-    paddingBottom: 4,
+  trendingInfo: {
+    padding: 10,
   },
-  cardsCarousel: {
-    paddingHorizontal: spacing.margin,
-    paddingBottom: 8,
+  trendingTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#16231D',
   },
-  addSecretBtn: {
+  trendingSub: {
+    fontSize: 11,
+    color: '#6B726E',
+    marginTop: 2,
+  },
+  nearbyList: {
+    gap: 10,
+    marginBottom: 22,
+  },
+  nearbyCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 10,
+    borderWidth: 1,
+    borderColor: '#ECE8DF',
+    gap: 12,
+  },
+  nearbyImage: {
+    width: 64,
+    height: 64,
+    borderRadius: 12,
+  },
+  nearbyInfo: {
+    flex: 1,
+  },
+  nearbyTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#16231D',
+    marginBottom: 2,
+  },
+  nearbyDistance: {
+    fontSize: 11,
+    color: '#6B726E',
+    marginBottom: 2,
+  },
+  nearbyMeta: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#8D5B3E',
+  },
+  nearbyChevron: {
+    fontSize: 20,
+    color: '#9CA3AF',
+    paddingRight: 4,
+  },
+  plannerCard: {
+    backgroundColor: '#133C2D',
+    borderRadius: 22,
+    padding: 20,
+    marginBottom: 22,
+  },
+  plannerTopRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  plannerEyebrow: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: 'rgba(255, 255, 255, 0.72)',
+    letterSpacing: 1.4,
+  },
+  sparkleCircle: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: colors.surfaceContainer,
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  addSecretIcon: {
-    fontSize: 18,
-    color: colors.primary,
-    fontWeight: 'bold',
+  sparkleText: {
+    fontSize: 14,
+    color: '#FFFFFF',
   },
-  secretCard: {
+  plannerTitle: {
+    fontSize: 20,
+    lineHeight: 26,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    fontFamily: 'serif',
+    marginBottom: 8,
+  },
+  plannerSubtitle: {
+    fontSize: 12,
+    lineHeight: 18,
+    color: 'rgba(255, 255, 255, 0.8)',
+    marginBottom: 16,
+  },
+  plannerBtn: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#F5F3EE',
+    borderRadius: 22,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+  },
+  plannerBtnText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#133C2D',
+  },
+  recentRow: {
+    gap: 10,
+  },
+  recentCard: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    backgroundColor: colors.surfaceContainerLowest,
-    marginHorizontal: spacing.margin,
-    padding: spacing.md,
-    borderRadius: 20,
-    marginBottom: 12,
-    gap: 12,
-    shadowColor: '#232A25',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    elevation: 2,
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: '#EFECE6',
+    borderRadius: 14,
+    padding: 8,
+    paddingRight: 16,
   },
-  secretAvatar: {
+  recentImage: {
     width: 44,
     height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.surfaceContainer,
+    borderRadius: 10,
   },
-  secretContent: {
-    flex: 1,
+  recentTitle: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#16231D',
   },
-  secretAuthorRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  secretAuthor: {
-    ...typography.labelMd,
-    color: colors.onSurface,
-    fontWeight: '700',
-  },
-  secretArea: {
-    ...typography.labelSm,
-    color: colors.outline,
-  },
-  secretTitle: {
-    ...typography.titleMd,
-    color: colors.onSurface,
-    marginTop: 2,
-  },
-  secretQuote: {
-    ...typography.bodySm,
-    fontStyle: 'italic',
-    color: colors.onSurfaceVariant,
-    marginTop: 4,
-  },
-  secretMetaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 10,
-    paddingTop: 8,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(35, 42, 37, 0.04)',
-  },
-  secretStat: {
-    ...typography.labelSm,
+  recentCity: {
     fontSize: 11,
-    color: colors.outline,
-  },
-  viewSpotLink: {
-    ...typography.labelSm,
-    color: colors.primary,
-    fontWeight: '700',
-  },
-  footerPillContainer: {
-    alignItems: 'center',
-    marginTop: 18,
-    marginBottom: 10,
-  },
-  footerPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 9999,
-    backgroundColor: colors.surfaceContainerLow,
-    gap: 6,
-  },
-  footerPillIcon: {
-    fontSize: 14,
-  },
-  footerPillText: {
-    ...typography.labelSm,
-    color: colors.onSurfaceVariant,
+    color: '#6B726E',
   },
 });

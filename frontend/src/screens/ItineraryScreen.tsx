@@ -1,344 +1,243 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
-  Image,
   TouchableOpacity,
   ScrollView,
+  Image,
   StyleSheet,
+  StatusBar,
   Alert,
-  Share,
 } from 'react-native';
-import { colors, typography, spacing } from '../theme';
-import { AppHeader } from '../components/AppHeader';
-import { api } from '../services/api';
-import { Itinerary, RootScreenName } from '../types';
+import { ArrowLeft, Pencil, FileText, Footprints } from 'lucide-react-native';
+import { BottomNav } from '../components/BottomNav';
+import { RootScreenName } from '../types';
 
 interface ItineraryScreenProps {
   onNavigate: (screen: RootScreenName, params?: any) => void;
   onOpenSwitcher?: () => void;
 }
 
+const DAYS = [
+  { id: 'day1', label: 'Day 1 · Higashiyama' },
+  { id: 'day2', label: 'Day 2 · Arashiyama' },
+  { id: 'day3', label: 'Day 3 · Uji' },
+];
+
+const STOPS = [
+  {
+    id: 'kiyomizu',
+    time: '07:00 AM · 1h 30m',
+    cost: '¥400',
+    title: 'Kiyomizu-dera Temple',
+    description: 'Morning cedar terrace walk before peak crowds.',
+    image:
+      'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=300&q=80',
+    dotColor: '#133C2D',
+    hasDetails: true,
+    walkNext: '1.4 km · 18 min walk down Ninenzaka',
+  },
+  {
+    id: 'camellia',
+    time: '09:15 AM · 1h 00m',
+    cost: '¥1,800',
+    title: 'Camellia Tea House',
+    description: 'Ceremonial Uji matcha overlooking a moss garden.',
+    image:
+      'https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&fit=crop&w=300&q=80',
+    dotColor: '#B87A56',
+    hasDetails: false,
+  },
+  {
+    id: 'pontocho',
+    time: '06:30 PM · Dinner',
+    cost: '¥2,400',
+    title: 'Pontocho Ramen Bistro',
+    description: 'Recommended · Handmade yuzu-shio broth.',
+    image:
+      'https://images.unsplash.com/photo-1557872943-16a5ac26437e?auto=format&fit=crop&w=300&q=80',
+    dotColor: '#133C2D',
+    hasDetails: false,
+  },
+];
+
 export const ItineraryScreen: React.FC<ItineraryScreenProps> = ({
   onNavigate,
-  onOpenSwitcher,
 }) => {
-  const [itinerary, setItinerary] = useState<Itinerary | null>(null);
-  const [isSaved, setIsSaved] = useState(false);
-
-  useEffect(() => {
-    loadItinerary();
-  }, []);
-
-  const loadItinerary = async () => {
-    const data = await api.getItinerary();
-    setItinerary(data);
-  };
-
-  const handleShare = async () => {
-    try {
-      await Share.share({
-        title: itinerary?.title || 'My Day in Cuttack',
-        message:
-          'Check out my personalized 1-day Cuttack itinerary crafted by TripMate AI! 5 curated stops under ₹850.',
-      });
-    } catch (e) {}
-  };
-
-  const handleSaveTrip = () => {
-    const nextSaved = !isSaved;
-    setIsSaved(nextSaved);
-    Alert.alert(
-      nextSaved ? 'Trip Saved! ♡' : 'Trip Removed',
-      nextSaved
-        ? 'This journey is saved to your personal travel diary for offline access.'
-        : 'Removed from saved trips.'
-    );
-  };
-
-  const handleReplaceStop = (stopTitle: string) => {
-    Alert.alert(
-      'Replace Stop',
-      `Would you like to swap "${stopTitle}" with an alternative spot nearby?`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Ask Concierge',
-          onPress: () => onNavigate('Chatbot'),
-        },
-      ]
-    );
-  };
-
-  if (!itinerary) {
-    return (
-      <View style={styles.loadingContainer}>
-        <Text style={styles.loadingText}>Loading curated itinerary...</Text>
-      </View>
-    );
-  }
+  const [selectedDay, setSelectedDay] = useState('day1');
 
   return (
     <View style={styles.container}>
-      <AppHeader
-        title="Itinerary Detail"
-        showBack
-        onBack={() => onNavigate('Home')}
-        onOpenSwitcher={onOpenSwitcher}
-        rightAction={
-          <TouchableOpacity
-            style={styles.aiEditBtn}
-            onPress={() => onNavigate('Chatbot')}
-            activeOpacity={0.8}
-          >
-            <Text style={styles.aiEditIcon}>✦</Text>
-            <Text style={styles.aiEditText}>Edit with AI</Text>
-          </TouchableOpacity>
-        }
-      />
+      <StatusBar barStyle="dark-content" />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Editorial Masthead */}
-        <View style={styles.masthead}>
-          <View style={styles.planBadgeRow}>
-            <View style={styles.greenPip} />
-            <Text style={styles.planBadgeText}>YOUR PERSONAL ESCAPE • 1 DAY PLAN</Text>
-          </View>
-          <Text style={styles.itineraryTitle}>{itinerary.title}</Text>
-          <View style={styles.metaRow}>
-            <Text style={styles.metaItem}>📅 {itinerary.date}</Text>
-            <Text style={styles.metaDot}>•</Text>
-            <Text style={styles.metaItem}>⏱ {itinerary.totalDuration}</Text>
-            <Text style={styles.metaDot}>•</Text>
-            <Text style={styles.metaAI}>Crafted by TripMate AI</Text>
+        {/* Top Action Bar */}
+        <View style={styles.topBar}>
+          <TouchableOpacity
+            style={styles.backBtn}
+            onPress={() => onNavigate('Home')}
+            activeOpacity={0.8}
+          >
+            <ArrowLeft size={18} color="#16231D" />
+          </TouchableOpacity>
+
+          <View style={styles.topActions}>
+            <TouchableOpacity
+              style={styles.editBtn}
+              onPress={() => Alert.alert('Edit', 'Edit mode enabled.')}
+              activeOpacity={0.8}
+            >
+              <Pencil size={13} color="#16231D" />
+              <Text style={styles.editBtnText}>Edit</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.exportBtn}
+              onPress={() => Alert.alert('Export PDF', 'Generating itinerary PDF...')}
+              activeOpacity={0.9}
+            >
+              <FileText size={13} color="#FFFFFF" />
+              <Text style={styles.exportBtnText}>Export PDF</Text>
+            </TouchableOpacity>
           </View>
         </View>
 
-        {/* Budget Overview Card */}
+        {/* Trip Title */}
+        <Text style={styles.dateEyebrow}>NOV 12 – NOV 16 · 5 DAYS</Text>
+        <Text style={styles.tripTitle}>Kyoto Autumn Escape</Text>
+
+        {/* Budget Summary Card */}
         <View style={styles.budgetCard}>
-          <View style={styles.budgetHeaderRow}>
-            <View style={styles.budgetTitleWrap}>
-              <Text style={styles.walletIcon}>👛</Text>
-              <Text style={styles.budgetHeading}>Budget Allocation</Text>
-            </View>
-            <View style={styles.onTrackPill}>
-              <Text style={styles.onTrackText}>On Track</Text>
-            </View>
+          <View style={styles.budgetTopRow}>
+            <Text style={styles.budgetLabel}>Total estimated budget</Text>
+            <Text style={styles.budgetTotal}>$1,240</Text>
           </View>
 
-          {/* 3-Column Metrics */}
-          <View style={styles.metricsRow}>
-            <View style={styles.metricCol}>
-              <Text style={styles.metricLabel}>Estimated</Text>
-              <Text style={styles.metricValPrimary}>
-                ₹{itinerary.estimatedExpense}
-              </Text>
+          <View style={styles.budgetBreakdown}>
+            <View style={styles.budgetCol}>
+              <Text style={styles.breakdownLabel}>Stays</Text>
+              <Text style={styles.breakdownValue}>$620</Text>
             </View>
-            <View style={styles.metricCol}>
-              <Text style={styles.metricLabel}>Set Budget</Text>
-              <Text style={styles.metricValSecondary}>
-                ₹{itinerary.allocatedBudget}
-              </Text>
+            <View style={styles.budgetCol}>
+              <Text style={styles.breakdownLabel}>Dining</Text>
+              <Text style={styles.breakdownValue}>$380</Text>
             </View>
-            <View style={styles.metricCol}>
-              <Text style={styles.metricLabel}>Remaining</Text>
-              <View style={styles.cushionPill}>
-                <Text style={styles.cushionText}>
-                  ₹{itinerary.remainingBuffer} cushion
-                </Text>
-              </View>
-            </View>
-          </View>
-
-          {/* Progress Meter */}
-          <View style={styles.progressWrap}>
-            <View style={styles.progressTrack}>
-              <View
-                style={[
-                  styles.progressFill,
-                  { width: `${itinerary.budgetUtilizationPercent}%` },
-                ]}
-              />
-            </View>
-            <View style={styles.progressFooter}>
-              <Text style={styles.progressPercent}>
-                {itinerary.budgetUtilizationPercent}% utilized
-              </Text>
-              <Text style={styles.bufferText}>
-                ₹{itinerary.remainingBuffer} buffer safe
-              </Text>
-            </View>
-          </View>
-
-          {/* Expense Micro-Breakdown Chips */}
-          <View style={styles.expenseChipsRow}>
-            <View style={styles.expenseChip}>
-              <Text style={styles.expenseChipIcon}>🛺</Text>
-              <Text style={styles.expenseChipText}>
-                Transport: ₹{itinerary.expenseBreakdown.transport}
-              </Text>
-            </View>
-            <View style={styles.expenseChip}>
-              <Text style={styles.expenseChipIcon}>🍜</Text>
-              <Text style={styles.expenseChipText}>
-                Food: ₹{itinerary.expenseBreakdown.food}
-              </Text>
-            </View>
-            <View style={styles.expenseChip}>
-              <Text style={styles.expenseChipIcon}>🎟️</Text>
-              <Text style={styles.expenseChipText}>
-                Entry: ₹{itinerary.expenseBreakdown.entry}
-              </Text>
+            <View style={styles.budgetCol}>
+              <Text style={styles.breakdownLabel}>Tickets</Text>
+              <Text style={styles.breakdownValue}>$240</Text>
             </View>
           </View>
         </View>
 
-        {/* Timeline Header */}
-        <View style={styles.timelineHeader}>
-          <Text style={styles.timelineHeading}>Curated Itinerary</Text>
-          <Text style={styles.stopsCount}>
-            {itinerary.stops.length} Stops Planned
-          </Text>
-        </View>
-
-        {/* Vertical Timeline Stream */}
-        <View style={styles.timelineContainer}>
-          {itinerary.stops.map((stop, idx) => {
-            const isLast = idx === itinerary.stops.length - 1;
+        {/* Day Selector Pills */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.daysRow}
+        >
+          {DAYS.map((day) => {
+            const isActive = selectedDay === day.id;
             return (
-              <View key={stop.id} style={styles.timelineRow}>
-                {/* Milestone Node */}
-                <View style={styles.milestoneCol}>
+              <TouchableOpacity
+                key={day.id}
+                style={[styles.dayPill, isActive && styles.dayPillActive]}
+                onPress={() => setSelectedDay(day.id)}
+                activeOpacity={0.85}
+              >
+                <Text
+                  style={[
+                    styles.dayPillText,
+                    isActive && styles.dayPillTextActive,
+                  ]}
+                >
+                  {day.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+
+        {/* Timeline Stops */}
+        <View style={styles.timeline}>
+          {STOPS.map((stop) => (
+            <View key={stop.id}>
+              <View style={styles.timelineItem}>
+                <View style={styles.timelineRail}>
                   <View
                     style={[
-                      styles.nodeCircle,
-                      isLast ? styles.nodeCircleLast : styles.nodeCircleNormal,
+                      styles.timelineDot,
+                      { backgroundColor: stop.dotColor },
                     ]}
-                  >
-                    <Text
-                      style={[
-                        styles.nodeNumber,
-                        isLast ? styles.nodeNumberLast : styles.nodeNumberNormal,
-                      ]}
-                    >
-                      {stop.stopNumber}
-                    </Text>
-                  </View>
-                  {!isLast ? <View style={styles.verticalDottedLine} /> : null}
+                  />
+                  <View style={styles.timelineLine} />
                 </View>
 
-                {/* Node Card */}
-                <View style={styles.nodeCard}>
-                  <View style={styles.nodeTimeRow}>
-                    <Text style={styles.nodeTime}>⏰ {stop.time}</Text>
-                    <View style={styles.nodeTagPill}>
-                      <Text style={styles.nodeTagText}>{stop.tag}</Text>
+                <View style={styles.stopCard}>
+                  <View style={styles.stopHeader}>
+                    <Text style={styles.stopTime}>{stop.time}</Text>
+                    <Text style={styles.stopCost}>{stop.cost}</Text>
+                  </View>
+
+                  <View style={styles.stopBody}>
+                    <Image
+                      source={{ uri: stop.image }}
+                      style={styles.stopImage}
+                    />
+                    <View style={styles.stopInfo}>
+                      <Text style={styles.stopTitle}>{stop.title}</Text>
+                      <Text style={styles.stopDesc}>{stop.description}</Text>
                     </View>
                   </View>
 
-                  <Image
-                    source={{ uri: stop.imageUrl }}
-                    style={styles.nodeImage}
-                  />
-
-                  <Text style={styles.nodeTitle}>{stop.title}</Text>
-                  <Text style={styles.nodeDescription}>{stop.description}</Text>
-
-                  {/* Expense Pill */}
-                  <View style={styles.expenseBox}>
-                    <Text style={styles.expenseBoxText}>
-                      💳 Est. expense: {stop.expense}
-                    </Text>
-                  </View>
-
-                  {/* Interactive Stop Actions */}
-                  <View style={styles.stopActionsRow}>
+                  <View style={styles.stopActions}>
                     <TouchableOpacity
-                      style={styles.stopActionBtn}
-                      onPress={() => handleReplaceStop(stop.title)}
-                      activeOpacity={0.7}
-                    >
-                      <Text style={styles.stopActionIcon}>⇄</Text>
-                      <Text style={styles.stopActionText}>Replace stop</Text>
-                    </TouchableOpacity>
-
-                    <TouchableOpacity
-                      style={[styles.stopActionBtn, styles.directionsBtn]}
+                      style={styles.swapBtn}
                       onPress={() =>
-                        Alert.alert('Directions', `Navigating to ${stop.title}...`)
+                        Alert.alert('Swap Stop', `Finding alternatives for ${stop.title}...`)
                       }
-                      activeOpacity={0.7}
+                      activeOpacity={0.8}
                     >
-                      <Text style={[styles.stopActionIcon, styles.directionsText]}>
-                        ➤
-                      </Text>
-                      <Text style={[styles.stopActionText, styles.directionsText]}>
-                        Directions
-                      </Text>
+                      <Text style={styles.swapBtnText}>Swap Stop</Text>
                     </TouchableOpacity>
+
+                    {stop.hasDetails && (
+                      <TouchableOpacity
+                        onPress={() =>
+                          onNavigate('PlaceDetails', { placeId: stop.id })
+                        }
+                        activeOpacity={0.7}
+                      >
+                        <Text style={styles.detailsLink}>Details</Text>
+                      </TouchableOpacity>
+                    )}
                   </View>
                 </View>
               </View>
-            );
-          })}
+
+              {stop.walkNext && (
+                <View style={styles.walkRow}>
+                  <Footprints size={13} color="#6B726E" />
+                  <Text style={styles.walkText}>{stop.walkNext}</Text>
+                </View>
+              )}
+            </View>
+          ))}
         </View>
 
-        {/* Curator Tip Reassurance */}
-        <View style={styles.curatorTipCard}>
-          <Text style={styles.curatorBulb}>💡</Text>
-          <View style={styles.curatorTipContent}>
-            <Text style={styles.curatorTipHeading}>Curator's Local Tip</Text>
-            <Text style={styles.curatorTipBody}>{itinerary.curatorsTip}</Text>
-          </View>
-        </View>
+        {/* Add Stop Button */}
+        <TouchableOpacity
+          style={styles.addStopBtn}
+          onPress={() => Alert.alert('Add Stop', 'Choose a place to add to Day 1.')}
+          activeOpacity={0.85}
+        >
+          <Text style={styles.addStopText}>+ Add Stop to Day 1</Text>
+        </TouchableOpacity>
       </ScrollView>
 
-      {/* Sticky Bottom Action Dock */}
-      <View style={styles.stickyActionDock}>
-        <View style={styles.dockCostRow}>
-          <View>
-            <Text style={styles.totalCostLabel}>TOTAL DAY COST</Text>
-            <View style={styles.costValueRow}>
-              <Text style={styles.costValue}>₹{itinerary.estimatedExpense}</Text>
-              <Text style={styles.underBudgetTag}>(Under budget)</Text>
-            </View>
-          </View>
-
-          <View style={styles.dockButtons}>
-            <TouchableOpacity
-              style={styles.shareIconBtn}
-              onPress={handleShare}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.shareIcon}>↗</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.saveTripBtn, isSaved && styles.saveTripBtnActive]}
-              onPress={handleSaveTrip}
-              activeOpacity={0.88}
-            >
-              <Text style={styles.saveHeart}>{isSaved ? '❤️' : '🤍'}</Text>
-              <Text style={styles.saveTripText}>
-                {isSaved ? 'Saved ♡' : 'Save my trip'}
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Modify with AI Link */}
-        <TouchableOpacity
-          style={styles.modifyAiRow}
-          onPress={() => onNavigate('Chatbot')}
-          activeOpacity={0.7}
-        >
-          <Text style={styles.modifyAiIcon}>✦</Text>
-          <Text style={styles.modifyAiText}>Modify itinerary with AI</Text>
-        </TouchableOpacity>
-      </View>
+      <BottomNav currentScreen="AITripPlanner" onNavigate={onNavigate} />
     </View>
   );
 };
@@ -346,477 +245,255 @@ export const ItineraryScreen: React.FC<ItineraryScreenProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
-  },
-  loadingContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.background,
-  },
-  loadingText: {
-    ...typography.bodyMd,
-    color: colors.secondary,
-  },
-  aiEditBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 9999,
-    backgroundColor: colors.secondaryContainer,
-    gap: 4,
-  },
-  aiEditIcon: {
-    fontSize: 12,
-    color: colors.tertiaryContainer,
-    fontWeight: 'bold',
-  },
-  aiEditText: {
-    ...typography.labelSm,
-    color: colors.primary,
-    fontWeight: '700',
+    backgroundColor: '#F7F5F0',
   },
   scrollContent: {
-    paddingHorizontal: spacing.margin,
-    paddingTop: 16,
-    paddingBottom: 130,
-    gap: 20,
+    paddingTop: 48,
+    paddingHorizontal: 18,
+    paddingBottom: 100,
   },
-  masthead: {
-    gap: 4,
+  topBar: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
   },
-  planBadgeRow: {
+  backBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#EFECE6',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  topActions: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  editBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    backgroundColor: '#EFECE6',
+    borderRadius: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
   },
-  greenPip: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: colors.primary,
+  editBtnText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#16231D',
   },
-  planBadgeText: {
-    ...typography.labelSm,
-    fontSize: 10,
-    color: colors.secondary,
-    letterSpacing: 0.8,
-  },
-  itineraryTitle: {
-    ...typography.headlineLg,
-    color: colors.primary,
-  },
-  metaRow: {
+  exportBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: 4,
-    marginTop: 4,
+    gap: 6,
+    backgroundColor: '#133C2D',
+    borderRadius: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
   },
-  metaItem: {
-    ...typography.bodySm,
-    color: colors.onSurfaceVariant,
-  },
-  metaDot: {
-    color: colors.outlineVariant,
-  },
-  metaAI: {
-    ...typography.labelSm,
-    color: colors.tertiaryContainer,
+  exportBtnText: {
+    fontSize: 12,
     fontWeight: '600',
+    color: '#FFFFFF',
+  },
+  dateEyebrow: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#8D5B3E',
+    letterSpacing: 1.2,
+    marginBottom: 4,
+  },
+  tripTitle: {
+    fontSize: 26,
+    fontWeight: '700',
+    color: '#16231D',
+    fontFamily: 'serif',
+    marginBottom: 16,
   },
   budgetCard: {
-    backgroundColor: colors.surfaceContainerLowest,
-    borderRadius: 22,
-    padding: spacing.md,
-    shadowColor: '#232A25',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.06,
-    shadowRadius: 16,
-    elevation: 3,
-    gap: 12,
-  },
-  budgetHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  budgetTitleWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  walletIcon: {
-    fontSize: 16,
-  },
-  budgetHeading: {
-    ...typography.titleMd,
-    color: colors.onSurface,
-  },
-  onTrackPill: {
-    backgroundColor: colors.primaryFixed,
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    borderRadius: 9999,
-  },
-  onTrackText: {
-    ...typography.labelSm,
-    color: colors.primary,
-    fontWeight: '700',
-    fontSize: 10,
-  },
-  metricsRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-    paddingVertical: 4,
-  },
-  metricCol: {
-    gap: 2,
-  },
-  metricLabel: {
-    ...typography.labelSm,
-    fontSize: 11,
-    color: colors.secondary,
-  },
-  metricValPrimary: {
-    ...typography.headlineMd,
-    color: colors.primary,
-    fontWeight: '700',
-  },
-  metricValSecondary: {
-    ...typography.titleLg,
-    color: colors.outline,
-  },
-  cushionPill: {
-    backgroundColor: colors.tertiaryFixed,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 9999,
-  },
-  cushionText: {
-    ...typography.labelSm,
-    fontSize: 11,
-    color: colors.tertiary,
-    fontWeight: '700',
-  },
-  progressWrap: {
-    gap: 6,
-  },
-  progressTrack: {
-    height: 8,
-    backgroundColor: colors.secondaryContainer,
-    borderRadius: 4,
-    overflow: 'hidden',
-  },
-  progressFill: {
-    height: '100%',
-    backgroundColor: colors.primary,
-    borderRadius: 4,
-  },
-  progressFooter: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  progressPercent: {
-    ...typography.bodySm,
-    color: colors.onSurfaceVariant,
-    fontSize: 11,
-  },
-  bufferText: {
-    ...typography.labelSm,
-    color: colors.tertiaryContainer,
-    fontSize: 11,
-  },
-  expenseChipsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginTop: 4,
-  },
-  expenseChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.surfaceContainerLow,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-    gap: 4,
-  },
-  expenseChipIcon: {
-    fontSize: 12,
-  },
-  expenseChipText: {
-    ...typography.labelSm,
-    fontSize: 11,
-    color: colors.onSurfaceVariant,
-  },
-  timelineHeader: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-  },
-  timelineHeading: {
-    ...typography.headlineSm,
-    color: colors.onSurface,
-  },
-  stopsCount: {
-    ...typography.labelSm,
-    color: colors.secondary,
-  },
-  timelineContainer: {
-    gap: 0,
-  },
-  timelineRow: {
-    flexDirection: 'row',
-    gap: 12,
-    marginBottom: 18,
-  },
-  milestoneCol: {
-    alignItems: 'center',
-    width: 28,
-  },
-  nodeCircle: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#232A25',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  nodeCircleNormal: {
-    backgroundColor: colors.secondaryContainer,
-  },
-  nodeCircleLast: {
-    backgroundColor: colors.primary,
-  },
-  nodeNumber: {
-    ...typography.labelSm,
-    fontWeight: '700',
-  },
-  nodeNumberNormal: {
-    color: colors.primary,
-  },
-  nodeNumberLast: {
-    color: '#FFFFFF',
-  },
-  verticalDottedLine: {
-    width: 2,
-    flex: 1,
-    backgroundColor: colors.outlineVariant,
-    marginVertical: 4,
-  },
-  nodeCard: {
-    flex: 1,
-    backgroundColor: colors.surfaceContainerLowest,
-    borderRadius: 20,
-    padding: spacing.md,
-    gap: 10,
-    shadowColor: '#232A25',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 12,
-    elevation: 2,
-  },
-  nodeTimeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  nodeTime: {
-    ...typography.labelMd,
-    color: colors.primary,
-    fontWeight: '700',
-  },
-  nodeTagPill: {
-    backgroundColor: colors.secondaryContainer,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 9999,
-  },
-  nodeTagText: {
-    ...typography.labelSm,
-    fontSize: 10,
-    color: colors.primary,
-  },
-  nodeImage: {
-    width: '100%',
-    height: 140,
-    borderRadius: 14,
-  },
-  nodeTitle: {
-    ...typography.titleLg,
-    color: colors.onSurface,
-  },
-  nodeDescription: {
-    ...typography.bodySm,
-    color: colors.onSurfaceVariant,
-    lineHeight: 19,
-  },
-  expenseBox: {
-    backgroundColor: colors.surfaceContainerLow,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 10,
-  },
-  expenseBoxText: {
-    ...typography.labelSm,
-    color: colors.onSurface,
-  },
-  stopActionsRow: {
-    flexDirection: 'row',
-    gap: 8,
-    paddingTop: 4,
-  },
-  stopActionBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 8,
-    borderRadius: 9999,
-    backgroundColor: colors.surfaceContainer,
-    gap: 4,
-  },
-  stopActionIcon: {
-    fontSize: 14,
-    color: colors.onSurface,
-  },
-  stopActionText: {
-    ...typography.labelSm,
-    color: colors.onSurface,
-  },
-  directionsBtn: {
-    backgroundColor: colors.secondaryContainer,
-  },
-  directionsText: {
-    color: colors.primary,
-    fontWeight: '700',
-  },
-  curatorTipCard: {
-    flexDirection: 'row',
-    backgroundColor: 'rgba(218, 230, 215, 0.45)',
+    backgroundColor: '#EFECE6',
     borderRadius: 18,
-    padding: spacing.md,
-    gap: 12,
+    padding: 16,
+    marginBottom: 16,
   },
-  curatorBulb: {
-    fontSize: 20,
-  },
-  curatorTipContent: {
-    flex: 1,
-  },
-  curatorTipHeading: {
-    ...typography.titleMd,
-    color: colors.primary,
-  },
-  curatorTipBody: {
-    ...typography.bodySm,
-    color: colors.onSurfaceVariant,
-    marginTop: 2,
-    lineHeight: 18,
-  },
-  stickyActionDock: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: 'rgba(250, 248, 242, 0.96)',
-    paddingHorizontal: spacing.margin,
-    paddingTop: 12,
-    paddingBottom: 16,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(35, 42, 37, 0.06)',
-    gap: 8,
-    shadowColor: '#232A25',
-    shadowOffset: { width: 0, height: -6 },
-    shadowOpacity: 0.08,
-    shadowRadius: 18,
-    elevation: 8,
-  },
-  dockCostRow: {
+  budgetTopRow: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
+    marginBottom: 12,
+  },
+  budgetLabel: {
+    fontSize: 12,
+    color: '#525E58',
+    fontWeight: '500',
+  },
+  budgetTotal: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: '#16231D',
+    fontFamily: 'serif',
+  },
+  budgetBreakdown: {
+    flexDirection: 'row',
     justifyContent: 'space-between',
   },
-  totalCostLabel: {
-    ...typography.labelSm,
-    fontSize: 9,
-    color: colors.secondary,
-    letterSpacing: 0.8,
+  budgetCol: {
+    flex: 1,
   },
-  costValueRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: 6,
+  breakdownLabel: {
+    fontSize: 11,
+    color: '#6B726E',
+    marginBottom: 2,
   },
-  costValue: {
-    ...typography.headlineSm,
-    color: colors.primary,
+  breakdownValue: {
+    fontSize: 13,
     fontWeight: '700',
+    color: '#16231D',
   },
-  underBudgetTag: {
-    ...typography.labelSm,
-    fontSize: 10,
-    color: colors.primary,
+  daysRow: {
+    gap: 8,
+    paddingBottom: 18,
   },
-  dockButtons: {
+  dayPill: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E8E4DC',
+    borderRadius: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
+  dayPillActive: {
+    backgroundColor: '#133C2D',
+    borderColor: '#133C2D',
+  },
+  dayPillText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#16231D',
+  },
+  dayPillTextActive: {
+    color: '#FFFFFF',
+  },
+  timeline: {
+    gap: 12,
+    marginBottom: 16,
+  },
+  timelineItem: {
     flexDirection: 'row',
-    alignItems: 'center',
     gap: 10,
   },
-  shareIconBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.surfaceContainer,
+  timelineRail: {
     alignItems: 'center',
-    justifyContent: 'center',
+    width: 14,
+    paddingTop: 14,
   },
-  shareIcon: {
-    fontSize: 18,
-    color: colors.primary,
+  timelineDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    marginBottom: 4,
   },
-  saveTripBtn: {
+  timelineLine: {
+    flex: 1,
+    width: 1.5,
+    backgroundColor: '#E4E0D8',
+  },
+  stopCard: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: '#ECE8DF',
+  },
+  stopHeader: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: colors.primary,
-    paddingHorizontal: 16,
-    height: 44,
-    borderRadius: 22,
-    gap: 6,
+    marginBottom: 10,
   },
-  saveTripBtnActive: {
-    backgroundColor: colors.primaryContainer,
+  stopTime: {
+    fontSize: 11,
+    color: '#6B726E',
+    fontWeight: '500',
   },
-  saveHeart: {
-    fontSize: 14,
-  },
-  saveTripText: {
-    ...typography.labelMd,
-    color: '#FFFFFF',
-    fontWeight: '700',
-  },
-  modifyAiRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-    paddingTop: 2,
-  },
-  modifyAiIcon: {
+  stopCost: {
     fontSize: 12,
-    color: colors.tertiaryContainer,
+    fontWeight: '700',
+    color: '#16231D',
   },
-  modifyAiText: {
-    ...typography.labelSm,
-    color: colors.tertiaryContainer,
+  stopBody: {
+    flexDirection: 'row',
+    gap: 12,
+    marginBottom: 12,
+  },
+  stopImage: {
+    width: 60,
+    height: 60,
+    borderRadius: 12,
+  },
+  stopInfo: {
+    flex: 1,
+  },
+  stopTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#16231D',
+    fontFamily: 'serif',
+    marginBottom: 3,
+  },
+  stopDesc: {
+    fontSize: 11,
+    lineHeight: 16,
+    color: '#525E58',
+  },
+  stopActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+  },
+  swapBtn: {
+    backgroundColor: '#EFECE6',
+    borderRadius: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+  },
+  swapBtnText: {
+    fontSize: 11,
     fontWeight: '600',
+    color: '#16231D',
+  },
+  detailsLink: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#16231D',
     textDecorationLine: 'underline',
+  },
+  walkRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingLeft: 24,
+    paddingVertical: 8,
+  },
+  walkText: {
+    fontSize: 11,
+    color: '#6B726E',
+  },
+  addStopBtn: {
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: '#C5C0B6',
+    borderRadius: 24,
+    height: 46,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  addStopText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#16231D',
   },
 });

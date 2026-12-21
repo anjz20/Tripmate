@@ -1,284 +1,208 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
   TextInput,
   TouchableOpacity,
   ScrollView,
-  Modal,
+  Image,
   StyleSheet,
+  StatusBar,
   Alert,
 } from 'react-native';
-import { colors, typography, spacing } from '../theme';
-import { AppHeader } from '../components/AppHeader';
-import { CommunityCard } from '../components/CommunityCard';
+import {
+  Search,
+  Lightbulb,
+  Bookmark,
+  Heart,
+  MessageSquare,
+  SquarePen,
+} from 'lucide-react-native';
 import { BottomNav } from '../components/BottomNav';
-import { Button } from '../components/Button';
-import { api } from '../services/api';
-import { CommunityPost, RootScreenName } from '../types';
+import { RootScreenName } from '../types';
 
 interface CommunityScreenProps {
   onNavigate: (screen: RootScreenName, params?: any) => void;
   onOpenSwitcher?: () => void;
 }
 
+const STORIES = [
+  {
+    id: 'elena',
+    name: 'Elena · Kyoto',
+    avatar:
+      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
+    ringColor: '#B87A56',
+  },
+  {
+    id: 'marcus',
+    name: 'Marcus · Lisbon',
+    avatar:
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80',
+    ringColor: '#133C2D',
+  },
+  {
+    id: 'sora',
+    name: 'Sora · Oaxaca',
+    avatar:
+      'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=200&q=80',
+    ringColor: '#133C2D',
+  },
+];
+
 export const CommunityScreen: React.FC<CommunityScreenProps> = ({
   onNavigate,
-  onOpenSwitcher,
 }) => {
-  const [posts, setPosts] = useState<CommunityPost[]>([]);
-  const [activeCategory, setActiveCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [showShareModal, setShowShareModal] = useState(false);
-
-  // New Post Form
-  const [newTitle, setNewTitle] = useState('');
-  const [newStory, setNewStory] = useState('');
-  const [newLocation, setNewLocation] = useState('');
-  const [newSpent, setNewSpent] = useState('');
-
-  const filterCategories = [
-    { id: 'all', label: 'All' },
-    { id: 'gems', label: '✨ Hidden gems' },
-    { id: 'food', label: '☕ Food & Chai' },
-    { id: 'nature', label: '🌅 Nature & Sunsets' },
-    { id: 'weekend', label: 'Weekend plans' },
-    { id: 'budget', label: 'Under ₹500' },
-  ];
-
-  useEffect(() => {
-    loadPosts();
-  }, [activeCategory]);
-
-  const loadPosts = async () => {
-    const data = await api.getCommunityPosts(
-      activeCategory === 'all' ? undefined : activeCategory
-    );
-    setPosts(data);
-  };
-
-  const handleCreatePost = async () => {
-    if (!newTitle.trim() || !newStory.trim()) {
-      Alert.alert('Required', 'Please add a place title and your story/tip.');
-      return;
-    }
-
-    const created = await api.createCommunityPost({
-      title: newTitle,
-      story: newStory,
-      location: newLocation || 'Cuttack, Odisha',
-      spentAmount: newSpent || '₹50',
-    });
-
-    setPosts([created, ...posts]);
-    setShowShareModal(false);
-    setNewTitle('');
-    setNewStory('');
-    setNewLocation('');
-    setNewSpent('');
-
-    Alert.alert(
-      'Discovery Posted! 🌟',
-      'Thank you for sharing your secret spot with the TripMate traveler community.'
-    );
-  };
+  const [liked, setLiked] = useState(false);
+  const [bookmarked, setBookmarked] = useState(false);
 
   return (
     <View style={styles.container}>
-      <AppHeader
-        title="Community"
-        onOpenSwitcher={onOpenSwitcher}
-      />
+      <StatusBar barStyle="dark-content" />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Discovery Header Area */}
-        <View style={styles.headerArea}>
-          <View style={styles.locationTagRow}>
-            <View style={styles.locationPill}>
-              <Text style={styles.pinIcon}>📍</Text>
-              <Text style={styles.locationText}>Cuttack, Odisha</Text>
-            </View>
-          </View>
-
-          <Text style={styles.headline}>The places locals love</Text>
-          <Text style={styles.subheadline}>
-            Little discoveries, shared by real people.
-          </Text>
-
-          {/* Search Bar */}
-          <View style={styles.searchBar}>
-            <Text style={styles.searchIcon}>🔍</Text>
-            <TextInput
-              style={styles.searchInput}
-              placeholder="Search local spots, street food, tips..."
-              placeholderTextColor={colors.outline}
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-            />
-            <TouchableOpacity style={styles.filterBtn}>
-              <Text style={styles.filterIcon}>⚙</Text>
-            </TouchableOpacity>
-          </View>
+        {/* Top Header */}
+        <View style={styles.headerRow}>
+          <Text style={styles.headerTitle}>Community</Text>
+          <Text style={styles.headerTag}>Field Notes</Text>
         </View>
 
-        {/* Horizontal Category Ribbon */}
+        {/* Search Bar */}
+        <View style={styles.searchBar}>
+          <Search size={16} color="#8B8E89" />
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search stories, local tips, or cities"
+            placeholderTextColor="#8B8E89"
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+          />
+        </View>
+
+        {/* Trending Stories */}
+        <Text style={styles.sectionTitle}>Trending stories</Text>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.filterRibbon}
+          contentContainerStyle={styles.storiesRow}
         >
-          {filterCategories.map((cat) => {
-            const isActive = activeCategory === cat.id;
-            return (
-              <TouchableOpacity
-                key={cat.id}
-                style={[
-                  styles.filterPill,
-                  isActive ? styles.filterPillActive : styles.filterPillInactive,
-                ]}
-                onPress={() => setActiveCategory(cat.id)}
-                activeOpacity={0.8}
+          {STORIES.map((story) => (
+            <TouchableOpacity
+              key={story.id}
+              style={styles.storyItem}
+              activeOpacity={0.85}
+            >
+              <View
+                style={[styles.storyRing, { borderColor: story.ringColor }]}
               >
-                <Text
-                  style={[
-                    styles.filterText,
-                    isActive && styles.filterTextActive,
-                  ]}
-                >
-                  {cat.label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
+                <Image
+                  source={{ uri: story.avatar }}
+                  style={styles.storyAvatar}
+                />
+              </View>
+              <Text style={styles.storyName}>{story.name}</Text>
+            </TouchableOpacity>
+          ))}
         </ScrollView>
 
-        {/* Feed Stream */}
-        <View style={styles.feedContainer}>
-          {posts.map((post) => (
-            <CommunityCard
-              key={post.id}
-              post={post}
-              onShare={(p) =>
-                Alert.alert('Share Spot', `Sharing "${p.title}" via TripMate.`)
-              }
-            />
-          ))}
+        {/* Local Secret Tip Card */}
+        <View style={styles.tipCard}>
+          <Lightbulb size={18} color="#133C2D" style={styles.tipIcon} />
+          <View style={styles.tipContent}>
+            <Text style={styles.tipTitle}>Local secret · Lisbon</Text>
+            <Text style={styles.tipBody}>
+              Ride Tram 12E instead of 28E for the same Alfama hills without the
+              queue.
+            </Text>
+          </View>
         </View>
 
-        {/* Quote Notice Box */}
-        <View style={styles.quoteCard}>
-          <Text style={styles.quoteIcon}>🌿</Text>
-          <Text style={styles.quoteHeading}>Every city has a secret pulse.</Text>
-          <Text style={styles.quoteBody}>
-            Know a quaint lane, an old sweet shop, or a quiet sunset bench? Share it
-            with fellow thoughtful wanderers.
-          </Text>
-        </View>
-      </ScrollView>
-
-      {/* Floating Action Button (FAB) */}
-      <TouchableOpacity
-        style={styles.fab}
-        onPress={() => setShowShareModal(true)}
-        activeOpacity={0.88}
-      >
-        <View style={styles.fabPlusCircle}>
-          <Text style={styles.fabPlus}>+</Text>
-        </View>
-        <Text style={styles.fabText}>Share a discovery</Text>
-      </TouchableOpacity>
-
-      {/* Fixed Bottom Navigation */}
-      <BottomNav
-        currentScreen="Community"
-        onNavigate={onNavigate}
-      />
-
-      {/* Share Discovery Modal Sheet */}
-      <Modal
-        visible={showShareModal}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setShowShareModal(false)}
-      >
-        <View style={styles.modalScrim}>
-          <View style={styles.modalSheet}>
-            <View style={styles.sheetHandle} />
-
-            <View style={styles.modalHeaderRow}>
+        {/* Community Post Card */}
+        <View style={styles.postCard}>
+          <View style={styles.postHeader}>
+            <View style={styles.postAuthorRow}>
+              <Image
+                source={{
+                  uri: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80',
+                }}
+                style={styles.postAvatar}
+              />
               <View>
-                <Text style={styles.modalSheetTitle}>Share a Local Spot</Text>
-                <Text style={styles.modalSheetSub}>
-                  Help others experience the real Cuttack
-                </Text>
+                <Text style={styles.postAuthor}>Marcus Thorne</Text>
+                <Text style={styles.postMeta}>Alfama, Lisbon · 2h ago</Text>
               </View>
-              <TouchableOpacity
-                style={styles.closeBtn}
-                onPress={() => setShowShareModal(false)}
-              >
-                <Text style={styles.closeIcon}>✕</Text>
-              </TouchableOpacity>
             </View>
 
-            <View style={styles.modalForm}>
-              <View style={styles.modalInputGroup}>
-                <Text style={styles.modalLabel}>Place Name</Text>
-                <TextInput
-                  style={styles.modalInput}
-                  placeholder="e.g. Chandi Temple Street Golgappa"
-                  placeholderTextColor={colors.outline}
-                  value={newTitle}
-                  onChangeText={setNewTitle}
-                />
-              </View>
-
-              <View style={styles.modalInputGroup}>
-                <Text style={styles.modalLabel}>Location / Area</Text>
-                <TextInput
-                  style={styles.modalInput}
-                  placeholder="e.g. Bidanasi / Khan Nagar Ghat"
-                  placeholderTextColor={colors.outline}
-                  value={newLocation}
-                  onChangeText={setNewLocation}
-                />
-              </View>
-
-              <View style={styles.modalInputGroup}>
-                <Text style={styles.modalLabel}>Spent Amount / Price</Text>
-                <TextInput
-                  style={styles.modalInput}
-                  placeholder="e.g. ₹40 per plate"
-                  placeholderTextColor={colors.outline}
-                  value={newSpent}
-                  onChangeText={setNewSpent}
-                />
-              </View>
-
-              <View style={styles.modalInputGroup}>
-                <Text style={styles.modalLabel}>Your Story & Secret Tip</Text>
-                <TextInput
-                  style={[styles.modalInput, styles.modalTextArea]}
-                  multiline
-                  numberOfLines={3}
-                  placeholder="What makes this spot special? Best time to go?"
-                  placeholderTextColor={colors.outline}
-                  value={newStory}
-                  onChangeText={setNewStory}
-                />
-              </View>
-
-              <Button
-                title="Post Discovery"
-                onPress={handleCreatePost}
-                variant="primary"
+            <TouchableOpacity
+              onPress={() => setBookmarked((prev) => !prev)}
+              activeOpacity={0.7}
+            >
+              <Bookmark
+                size={18}
+                color={bookmarked ? '#133C2D' : '#6B726E'}
+                fill={bookmarked ? '#133C2D' : 'transparent'}
               />
+            </TouchableOpacity>
+          </View>
+
+          <Image
+            source={{
+              uri: 'https://images.unsplash.com/photo-1555881400-74d7acaacd8b?auto=format&fit=crop&w=900&q=80',
+            }}
+            style={styles.postImage}
+          />
+
+          <View style={styles.postBody}>
+            <Text style={styles.postTitle}>
+              Morning light over tiled rooftops
+            </Text>
+            <Text style={styles.postExcerpt}>
+              Walked up to Miradouro de Santa Luzia at 07:15 before the cafés
+              opened. Quietest hour in the city.
+            </Text>
+
+            <View style={styles.postFooter}>
+              <TouchableOpacity
+                style={styles.reactionBtn}
+                onPress={() => setLiked((prev) => !prev)}
+                activeOpacity={0.7}
+              >
+                <Heart
+                  size={16}
+                  color={liked ? '#B87A56' : '#525E58'}
+                  fill={liked ? '#B87A56' : 'transparent'}
+                />
+                <Text style={styles.reactionText}>{liked ? 143 : 142}</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.reactionBtn}
+                activeOpacity={0.7}
+              >
+                <MessageSquare size={16} color="#525E58" />
+                <Text style={styles.reactionText}>18</Text>
+              </TouchableOpacity>
             </View>
           </View>
         </View>
-      </Modal>
+      </ScrollView>
+
+      {/* Floating Compose Button */}
+      <TouchableOpacity
+        style={styles.fab}
+        onPress={() =>
+          Alert.alert('New Field Note', 'Share a story with the community.')
+        }
+        activeOpacity={0.9}
+      >
+        <SquarePen size={20} color="#FFFFFF" />
+      </TouchableOpacity>
+
+      <BottomNav currentScreen="Community" onNavigate={onNavigate} />
     </View>
   );
 };
@@ -286,242 +210,188 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: '#F7F5F0',
   },
   scrollContent: {
-    paddingBottom: 90,
+    paddingTop: 48,
+    paddingHorizontal: 18,
+    paddingBottom: 110,
   },
-  headerArea: {
-    paddingHorizontal: spacing.margin,
-    paddingTop: 14,
-    gap: 8,
-  },
-  locationTagRow: {
+  headerRow: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
+    marginBottom: 14,
   },
-  locationPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(218, 230, 215, 0.7)',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 9999,
-    gap: 4,
-  },
-  pinIcon: {
-    fontSize: 12,
-  },
-  locationText: {
-    ...typography.labelMd,
-    color: colors.primary,
+  headerTitle: {
+    fontSize: 28,
     fontWeight: '700',
+    color: '#16231D',
+    fontFamily: 'serif',
   },
-  headline: {
-    ...typography.headlineMd,
-    color: colors.primary,
-  },
-  subheadline: {
-    ...typography.bodyMd,
-    color: colors.onSurfaceVariant,
+  headerTag: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#8D5B3E',
   },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surfaceContainerLowest,
-    borderRadius: 9999,
+    gap: 10,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: '#E8E4DC',
     paddingHorizontal: 14,
-    height: 48,
-    marginTop: 6,
-    shadowColor: '#232A25',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    elevation: 2,
-  },
-  searchIcon: {
-    fontSize: 16,
-    marginRight: 8,
+    height: 46,
+    marginBottom: 20,
   },
   searchInput: {
     flex: 1,
-    height: 48,
-    ...typography.bodyMd,
-    color: colors.onSurface,
+    fontSize: 13,
+    color: '#16231D',
   },
-  filterBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: colors.secondaryContainer,
+  sectionTitle: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: '#16231D',
+    fontFamily: 'serif',
+    marginBottom: 12,
+  },
+  storiesRow: {
+    gap: 16,
+    paddingBottom: 18,
+  },
+  storyItem: {
+    alignItems: 'center',
+    gap: 6,
+  },
+  storyRing: {
+    width: 68,
+    height: 68,
+    borderRadius: 34,
+    borderWidth: 2,
+    padding: 3,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  filterIcon: {
-    fontSize: 14,
-    color: colors.primary,
+  storyAvatar: {
+    width: 58,
+    height: 58,
+    borderRadius: 29,
   },
-  filterRibbon: {
-    paddingHorizontal: spacing.margin,
-    paddingVertical: 14,
-    gap: 8,
+  storyName: {
+    fontSize: 11,
+    fontWeight: '500',
+    color: '#16231D',
   },
-  filterPill: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 9999,
-    shadowColor: '#232A25',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 4,
-    elevation: 1,
+  tipCard: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
+    backgroundColor: '#DCEFE0',
+    borderRadius: 16,
+    padding: 14,
+    marginBottom: 18,
   },
-  filterPillActive: {
-    backgroundColor: colors.primaryContainer,
+  tipIcon: {
+    marginTop: 2,
   },
-  filterPillInactive: {
-    backgroundColor: colors.surfaceContainerLowest,
+  tipContent: {
+    flex: 1,
   },
-  filterText: {
-    ...typography.labelMd,
-    color: colors.onSurfaceVariant,
-  },
-  filterTextActive: {
-    color: '#FFFFFF',
+  tipTitle: {
+    fontSize: 13,
     fontWeight: '700',
+    color: '#133C2D',
+    marginBottom: 3,
   },
-  feedContainer: {
-    paddingHorizontal: spacing.margin,
+  tipBody: {
+    fontSize: 12,
+    lineHeight: 17,
+    color: '#2B4A3C',
   },
-  quoteCard: {
-    marginHorizontal: spacing.margin,
-    backgroundColor: 'rgba(218, 230, 215, 0.45)',
+  postCard: {
+    backgroundColor: '#FFFFFF',
     borderRadius: 20,
-    padding: spacing.lg,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: '#ECE8DF',
+  },
+  postHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    textAlign: 'center',
-    gap: 8,
-    marginTop: 8,
-    marginBottom: 20,
+    padding: 14,
   },
-  quoteIcon: {
-    fontSize: 26,
+  postAuthorRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
   },
-  quoteHeading: {
-    ...typography.headlineSm,
-    color: colors.primary,
+  postAvatar: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
   },
-  quoteBody: {
-    ...typography.bodySm,
-    color: colors.onSecondaryContainer,
-    textAlign: 'center',
-    maxWidth: 280,
-    lineHeight: 20,
+  postAuthor: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#16231D',
+  },
+  postMeta: {
+    fontSize: 11,
+    color: '#6B726E',
+  },
+  postImage: {
+    width: '100%',
+    height: 200,
+  },
+  postBody: {
+    padding: 16,
+  },
+  postTitle: {
+    fontSize: 20,
+    lineHeight: 25,
+    fontWeight: '700',
+    color: '#16231D',
+    fontFamily: 'serif',
+    marginBottom: 6,
+  },
+  postExcerpt: {
+    fontSize: 12,
+    lineHeight: 18,
+    color: '#525E58',
+    marginBottom: 14,
+  },
+  postFooter: {
+    flexDirection: 'row',
+    gap: 18,
+  },
+  reactionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  reactionText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#525E58',
   },
   fab: {
     position: 'absolute',
-    bottom: 80,
-    right: 20,
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.primaryContainer,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 9999,
-    gap: 8,
-    shadowColor: '#083727',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.25,
-    shadowRadius: 16,
-    elevation: 6,
-  },
-  fabPlusCircle: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: colors.tertiaryContainer,
+    right: 18,
+    bottom: 84,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#133C2D',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  fabPlus: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: 'bold',
-    lineHeight: 18,
-  },
-  fabText: {
-    ...typography.titleMd,
-    color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: '700',
-  },
-  modalScrim: {
-    flex: 1,
-    backgroundColor: 'rgba(24, 29, 24, 0.65)',
-    justifyContent: 'flex-end',
-  },
-  modalSheet: {
-    backgroundColor: colors.surfaceContainerLowest,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    paddingTop: 12,
-    paddingBottom: 32,
-    paddingHorizontal: spacing.margin,
-    gap: 16,
-  },
-  sheetHandle: {
-    width: 44,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: colors.outlineVariant,
-    alignSelf: 'center',
-  },
-  modalHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  modalSheetTitle: {
-    ...typography.headlineSm,
-    color: colors.primary,
-  },
-  modalSheetSub: {
-    ...typography.bodySm,
-    color: colors.onSurfaceVariant,
-    marginTop: 2,
-  },
-  closeBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: colors.surfaceContainerLow,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  closeIcon: {
-    fontSize: 14,
-    color: colors.secondary,
-  },
-  modalForm: {
-    gap: 12,
-  },
-  modalInputGroup: {
-    gap: 4,
-  },
-  modalLabel: {
-    ...typography.labelSm,
-    color: colors.onSurfaceVariant,
-  },
-  modalInput: {
-    backgroundColor: colors.surfaceContainerLow,
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    height: 46,
-    ...typography.bodyMd,
-    color: colors.onSurface,
-  },
-  modalTextArea: {
-    height: 80,
-    textAlignVertical: 'top',
-    paddingTop: 10,
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
   },
 });

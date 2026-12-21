@@ -5,218 +5,169 @@ import {
   TextInput,
   TouchableOpacity,
   ScrollView,
+  Image,
   StyleSheet,
+  StatusBar,
   Alert,
 } from 'react-native';
-import { colors, typography, spacing } from '../theme';
-import { AppHeader } from '../components/AppHeader';
-import { Button } from '../components/Button';
+import {
+  ArrowLeft,
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
+  Globe,
+  Smartphone,
+} from 'lucide-react-native';
 import { RootScreenName } from '../types';
 
 interface LoginScreenProps {
-  onNavigate: (screen: RootScreenName) => void;
+  onNavigate: (screen: RootScreenName, params?: any) => void;
   onOpenSwitcher?: () => void;
 }
 
-export const LoginScreen: React.FC<LoginScreenProps> = ({
-  onNavigate,
-  onOpenSwitcher,
-}) => {
-  const [email, setEmail] = useState('ananya.ray@domain.com');
-  const [password, setPassword] = useState('cuttackTravel2025');
+export const LoginScreen: React.FC<LoginScreenProps> = ({ onNavigate }) => {
+  const [email, setEmail] = useState('elena@tripmate.ai');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
-  const [loading, setLoading] = useState(false);
 
   const handleLogin = () => {
-    if (!email || !password) {
-      Alert.alert('Required', 'Please enter your email and password');
+    if (!email.trim()) {
+      Alert.alert('Email required', 'Please enter your email address.');
       return;
     }
-
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      onNavigate('Home');
-    }, 800);
+    onNavigate('Home');
   };
 
   return (
     <View style={styles.container}>
-      <AppHeader
-        showBack
-        onBack={() => onNavigate('Splash')}
-        onOpenSwitcher={onOpenSwitcher}
-      />
+      <StatusBar barStyle="dark-content" />
+
+      {/* Top Header */}
+      <View style={styles.topHeader}>
+        <TouchableOpacity
+          style={styles.backBtn}
+          onPress={() => onNavigate('Splash')}
+          activeOpacity={0.8}
+        >
+          <ArrowLeft size={18} color="#16231D" />
+        </TouchableOpacity>
+        <Text style={styles.brandTitle}>TripMate AI</Text>
+        <View style={styles.headerSpacer} />
+      </View>
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Concierge Status Pill */}
-        <View style={styles.statusPill}>
-          <View style={styles.pulseDot} />
-          <Text style={styles.statusText}>TripMate AI Concierge</Text>
-        </View>
+        {/* Editorial Hero Image */}
+        <Image
+          source={{
+            uri: 'https://images.unsplash.com/photo-1501504905252-473c47e087f8?auto=format&fit=crop&w=900&q=80',
+          }}
+          style={styles.heroImage}
+        />
 
-        {/* Editorial Headline */}
-        <Text style={styles.headline}>Welcome back.</Text>
-        <Text style={styles.subheadline}>
-          Sign in to pick up your Cuttack journey and curated local itineraries.
+        {/* Headline */}
+        <Text style={styles.title}>Welcome back</Text>
+        <Text style={styles.subtitle}>
+          Sign in to open your saved itineraries and field notes.
         </Text>
 
-        {/* Active Expedition Ambient Preview Card */}
-        <TouchableOpacity
-          style={styles.expeditionCard}
-          onPress={() => onNavigate('Itinerary')}
-          activeOpacity={0.88}
-        >
-          <View style={styles.expeditionIconBox}>
-            <Text style={styles.expeditionBoxIcon}>🏰</Text>
-          </View>
-          <View style={styles.expeditionContent}>
-            <View style={styles.expeditionTagRow}>
-              <Text style={styles.sparkleIcon}>✦</Text>
-              <Text style={styles.expeditionTag}>ACTIVE EXPEDITION</Text>
-            </View>
-            <Text style={styles.expeditionTitle}>
-              Silver City Heritage & Artisans
-            </Text>
-            <Text style={styles.expeditionSub}>3 days planned • 8 spots saved</Text>
-          </View>
-          <Text style={styles.navArrow}>➔</Text>
-        </TouchableOpacity>
-
-        {/* Form Inputs */}
-        <View style={styles.formContainer}>
-          {/* Email */}
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Email Address</Text>
-            <View style={styles.inputWrapper}>
-              <Text style={styles.inputIcon}>✉</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="name@example.com"
-                placeholderTextColor={colors.outline}
-                value={email}
-                onChangeText={setEmail}
-                keyboardType="email-address"
-                autoCapitalize="none"
-              />
-            </View>
-          </View>
-
-          {/* Password */}
-          <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Password</Text>
-            <View style={styles.inputWrapper}>
-              <Text style={styles.inputIcon}>🔒</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Enter your password"
-                placeholderTextColor={colors.outline}
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry={!showPassword}
-              />
-              <TouchableOpacity
-                style={styles.eyeBtn}
-                onPress={() => setShowPassword(!showPassword)}
-                activeOpacity={0.7}
-              >
-                <Text style={styles.eyeIcon}>{showPassword ? '👁' : '🙈'}</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          {/* Remember Me & Forgot Password */}
-          <View style={styles.optionsRow}>
-            <TouchableOpacity
-              style={styles.rememberRow}
-              onPress={() => setRememberMe(!rememberMe)}
-              activeOpacity={0.8}
-            >
-              <View
-                style={[
-                  styles.checkbox,
-                  rememberMe && styles.checkboxActive,
-                ]}
-              >
-                {rememberMe ? <Text style={styles.checkmark}>✓</Text> : null}
-              </View>
-              <Text style={styles.rememberText}>Remember me</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              onPress={() => onNavigate('ForgotPassword')}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.forgotText}>Forgot password?</Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* Sign In CTA */}
-          <Button
-            title="Sign In"
-            onPress={handleLogin}
-            loading={loading}
-            trailingIcon="↗"
-            variant="primary"
+        {/* Email Field */}
+        <Text style={styles.fieldLabel}>Email address</Text>
+        <View style={styles.inputBox}>
+          <Mail size={16} color="#6B726E" />
+          <TextInput
+            style={styles.input}
+            value={email}
+            onChangeText={setEmail}
+            placeholder="elena@tripmate.ai"
+            placeholderTextColor="#8B8E89"
+            keyboardType="email-address"
+            autoCapitalize="none"
           />
         </View>
+
+        {/* Password Field */}
+        <Text style={styles.fieldLabel}>Password</Text>
+        <View style={styles.inputBox}>
+          <Lock size={16} color="#6B726E" />
+          <TextInput
+            style={styles.input}
+            value={password}
+            onChangeText={setPassword}
+            placeholder="Enter your password"
+            placeholderTextColor="#8B8E89"
+            secureTextEntry={!showPassword}
+          />
+          <TouchableOpacity
+            onPress={() => setShowPassword((prev) => !prev)}
+            activeOpacity={0.7}
+          >
+            {showPassword ? (
+              <EyeOff size={18} color="#6B726E" />
+            ) : (
+              <Eye size={18} color="#6B726E" />
+            )}
+          </TouchableOpacity>
+        </View>
+
+        {/* Forgot Password */}
+        <TouchableOpacity
+          style={styles.forgotWrap}
+          onPress={() => onNavigate('ForgotPassword')}
+          activeOpacity={0.7}
+        >
+          <Text style={styles.forgotText}>Forgot password?</Text>
+        </TouchableOpacity>
+
+        {/* Primary Log in Button */}
+        <TouchableOpacity
+          style={styles.loginBtn}
+          onPress={handleLogin}
+          activeOpacity={0.9}
+        >
+          <Text style={styles.loginBtnText}>Log in</Text>
+        </TouchableOpacity>
 
         {/* Divider */}
         <View style={styles.dividerRow}>
           <View style={styles.dividerLine} />
-          <Text style={styles.dividerText}>OR CONTINUE WITH</Text>
+          <Text style={styles.dividerText}>or continue with</Text>
           <View style={styles.dividerLine} />
         </View>
 
-        {/* Social Authentication Grid */}
-        <View style={styles.socialGrid}>
+        {/* Social Buttons */}
+        <View style={styles.socialRow}>
           <TouchableOpacity
             style={styles.socialBtn}
-            onPress={handleLogin}
-            activeOpacity={0.8}
+            onPress={() => onNavigate('Home')}
+            activeOpacity={0.85}
           >
-            <Text style={styles.socialIcon}>G</Text>
-            <Text style={styles.socialLabel}>Google</Text>
+            <Globe size={16} color="#16231D" />
+            <Text style={styles.socialText}>Google</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={styles.socialBtn}
-            onPress={handleLogin}
-            activeOpacity={0.8}
+            onPress={() => onNavigate('Home')}
+            activeOpacity={0.85}
           >
-            <Text style={styles.socialIcon}></Text>
-            <Text style={styles.socialLabel}>Apple</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.socialBtn}
-            onPress={() => onNavigate('ForgotPassword')}
-            activeOpacity={0.8}
-          >
-            <Text style={styles.socialIcon}>📱</Text>
-            <Text style={styles.socialLabel}>OTP</Text>
+            <Smartphone size={16} color="#16231D" />
+            <Text style={styles.socialText}>Apple</Text>
           </TouchableOpacity>
         </View>
 
-        {/* Bottom Signup Link & Security Token */}
-        <View style={styles.footerSection}>
-          <View style={styles.signupPromptRow}>
-            <Text style={styles.noAccountText}>Don't have an account?</Text>
-            <TouchableOpacity onPress={() => onNavigate('SignUp')}>
-              <Text style={styles.signupLink}> Create an account</Text>
-            </TouchableOpacity>
-          </View>
-
-          <View style={styles.securityBadge}>
-            <Text style={styles.shieldIcon}>🛡️</Text>
-            <Text style={styles.securityText}>
-              256-bit secure travel authentication
-            </Text>
-          </View>
+        {/* Footer */}
+        <View style={styles.footerRow}>
+          <Text style={styles.footerPrompt}>New to TripMate AI? </Text>
+          <TouchableOpacity
+            onPress={() => onNavigate('SignUp')}
+            activeOpacity={0.7}
+          >
+            <Text style={styles.footerLink}>Create an account</Text>
+          </TouchableOpacity>
         </View>
       </ScrollView>
     </View>
@@ -226,249 +177,150 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: '#F7F5F0',
   },
-  scrollContent: {
-    paddingHorizontal: spacing.margin,
-    paddingTop: 16,
-    paddingBottom: 32,
-  },
-  statusPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 9999,
-    backgroundColor: colors.secondaryContainer,
-    marginBottom: 12,
-  },
-  pulseDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: colors.primary,
-    marginRight: 6,
-  },
-  statusText: {
-    ...typography.labelSm,
-    color: colors.primary,
-    fontWeight: '700',
-  },
-  headline: {
-    ...typography.headlineLg,
-    color: colors.onSurface,
-  },
-  subheadline: {
-    ...typography.bodyMd,
-    color: colors.secondary,
-    marginTop: 6,
-    lineHeight: 22,
-  },
-  expeditionCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: spacing.md,
-    borderRadius: 16,
-    backgroundColor: colors.surfaceContainerLow,
-    marginVertical: 18,
-    borderWidth: 1,
-    borderColor: 'rgba(35, 42, 37, 0.05)',
-  },
-  expeditionIconBox: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: colors.surfaceContainerLowest,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-  expeditionBoxIcon: {
-    fontSize: 22,
-  },
-  expeditionContent: {
-    flex: 1,
-  },
-  expeditionTagRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  sparkleIcon: {
-    fontSize: 10,
-    color: colors.tertiaryContainer,
-  },
-  expeditionTag: {
-    ...typography.labelSm,
-    fontSize: 10,
-    color: colors.onSurfaceVariant,
-    letterSpacing: 0.5,
-  },
-  expeditionTitle: {
-    ...typography.titleMd,
-    color: colors.onSurface,
-    marginTop: 2,
-  },
-  expeditionSub: {
-    ...typography.bodySm,
-    color: colors.secondary,
-    fontSize: 11,
-    marginTop: 2,
-  },
-  navArrow: {
-    fontSize: 16,
-    color: colors.primary,
-    marginLeft: 8,
-  },
-  formContainer: {
-    gap: 16,
-  },
-  inputGroup: {
-    gap: 6,
-  },
-  inputLabel: {
-    ...typography.labelMd,
-    color: colors.onSurface,
-  },
-  inputWrapper: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.surfaceContainerLowest,
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(35, 42, 37, 0.08)',
-  },
-  inputIcon: {
-    fontSize: 16,
-    color: colors.secondary,
-    marginRight: 10,
-  },
-  input: {
-    flex: 1,
-    height: 48,
-    ...typography.bodyMd,
-    color: colors.onSurface,
-  },
-  eyeBtn: {
-    padding: 6,
-  },
-  eyeIcon: {
-    fontSize: 16,
-  },
-  optionsRow: {
+  topHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginVertical: 4,
+    paddingTop: 48,
+    paddingHorizontal: 18,
+    marginBottom: 14,
   },
-  rememberRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  checkbox: {
-    width: 20,
-    height: 20,
-    borderRadius: 5,
-    backgroundColor: colors.surfaceContainerLowest,
-    borderWidth: 1.5,
-    borderColor: colors.outline,
+  backBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#EFECE6',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  checkboxActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
+  brandTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#16231D',
+    fontFamily: 'serif',
   },
-  checkmark: {
-    color: '#FFFFFF',
+  headerSpacer: {
+    width: 38,
+  },
+  scrollContent: {
+    paddingHorizontal: 18,
+    paddingBottom: 36,
+  },
+  heroImage: {
+    width: '100%',
+    height: 168,
+    borderRadius: 18,
+    marginBottom: 22,
+  },
+  title: {
+    fontSize: 26,
+    fontWeight: '700',
+    color: '#16231D',
+    fontFamily: 'serif',
+    marginBottom: 6,
+  },
+  subtitle: {
+    fontSize: 13,
+    color: '#6B726E',
+    marginBottom: 22,
+  },
+  fieldLabel: {
     fontSize: 12,
-    fontWeight: 'bold',
+    fontWeight: '600',
+    color: '#16231D',
+    marginBottom: 6,
   },
-  rememberText: {
-    ...typography.bodySm,
-    color: colors.secondary,
+  inputBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#E8E4DC',
+    paddingHorizontal: 14,
+    height: 48,
+    marginBottom: 14,
+  },
+  input: {
+    flex: 1,
+    fontSize: 13,
+    color: '#16231D',
+  },
+  forgotWrap: {
+    alignSelf: 'flex-end',
+    marginBottom: 18,
   },
   forgotText: {
-    ...typography.labelMd,
-    color: colors.tertiaryContainer,
+    fontSize: 12,
     fontWeight: '600',
+    color: '#16231D',
+  },
+  loginBtn: {
+    backgroundColor: '#133C2D',
+    borderRadius: 26,
+    height: 50,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 22,
+  },
+  loginBtnText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#FFFFFF',
   },
   dividerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginVertical: 24,
+    gap: 12,
+    marginBottom: 18,
   },
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: colors.surfaceContainerHigh,
+    backgroundColor: '#E4E0D8',
   },
   dividerText: {
-    ...typography.labelSm,
-    color: colors.outline,
-    paddingHorizontal: 12,
-    letterSpacing: 0.8,
+    fontSize: 11,
+    color: '#6B726E',
   },
-  socialGrid: {
+  socialRow: {
     flexDirection: 'row',
     gap: 12,
+    marginBottom: 32,
   },
   socialBtn: {
     flex: 1,
-    height: 48,
-    borderRadius: 14,
-    backgroundColor: colors.surfaceContainerLowest,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: 8,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 24,
     borderWidth: 1,
-    borderColor: 'rgba(35, 42, 37, 0.08)',
+    borderColor: '#E8E4DC',
+    height: 46,
   },
-  socialIcon: {
-    fontSize: 16,
-    fontWeight: 'bold',
+  socialText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#16231D',
   },
-  socialLabel: {
-    ...typography.labelMd,
-    color: colors.onSurface,
-  },
-  footerSection: {
-    alignItems: 'center',
-    marginTop: 28,
-    gap: 14,
-  },
-  signupPromptRow: {
+  footerRow: {
     flexDirection: 'row',
+    justifyContent: 'center',
     alignItems: 'center',
   },
-  noAccountText: {
-    ...typography.bodyMd,
-    color: colors.secondary,
+  footerPrompt: {
+    fontSize: 12,
+    color: '#6B726E',
   },
-  signupLink: {
-    ...typography.titleMd,
-    color: colors.primary,
+  footerLink: {
+    fontSize: 12,
     fontWeight: '700',
-  },
-  securityBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 9999,
-    backgroundColor: colors.surfaceContainerLow,
-    gap: 6,
-  },
-  shieldIcon: {
-    fontSize: 14,
-  },
-  securityText: {
-    ...typography.labelSm,
-    fontSize: 11,
-    color: colors.secondary,
+    color: '#133C2D',
+    textDecorationLine: 'underline',
   },
 });
