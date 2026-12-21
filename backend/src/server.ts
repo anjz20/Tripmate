@@ -2,6 +2,7 @@ import express, { Request, Response } from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import apiRouter from './routes';
+import { connectDB } from './config/db';
 
 dotenv.config();
 
@@ -28,10 +29,16 @@ app.use((_req: Request, res: Response) => {
   res.status(404).json({ success: false, message: 'Endpoint not found' });
 });
 
-app.listen(PORT, () => {
-  console.log(`🌿 TripMate AI Server is running smoothly on http://localhost:${PORT}`);
-  console.log(`📡 Health Check: http://localhost:${PORT}/health`);
-  console.log(`🗺️ API Base: http://localhost:${PORT}/api`);
-});
+const startServer = async () => {
+  await connectDB();
+
+  app.listen(PORT, () => {
+    console.log(`🌿 TripMate AI Server is running smoothly on http://localhost:${PORT}`);
+    console.log(`📡 Health Check: http://localhost:${PORT}/health`);
+    console.log(`🗺️ API Base: http://localhost:${PORT}/api`);
+  });
+};
+
+startServer();
 
 export default app;
