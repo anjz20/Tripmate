@@ -9,6 +9,8 @@ import {
   StyleSheet,
   StatusBar,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import {
   ArrowLeft,
@@ -32,7 +34,10 @@ export const ChatbotScreen: React.FC<ChatbotScreenProps> = ({ onNavigate }) => {
   };
 
   return (
-    <View style={styles.container}>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
       <StatusBar barStyle="dark-content" />
 
       {/* Top Header */}
@@ -64,6 +69,7 @@ export const ChatbotScreen: React.FC<ChatbotScreenProps> = ({ onNavigate }) => {
       <ScrollView
         contentContainerStyle={styles.chatContent}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
         {/* Aria Welcome Bubble */}
         <View style={styles.botBubble}>
@@ -171,7 +177,7 @@ export const ChatbotScreen: React.FC<ChatbotScreenProps> = ({ onNavigate }) => {
           <Send size={16} color="#FFFFFF" />
         </TouchableOpacity>
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 };
 

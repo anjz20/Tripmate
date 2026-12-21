@@ -10,6 +10,21 @@ import {
   ImageBackground,
   StatusBar,
 } from 'react-native';
+import {
+  MapPin,
+  ChevronDown,
+  Moon,
+  Sun,
+  Search,
+  SlidersHorizontal,
+  Landmark,
+  Leaf,
+  Utensils,
+  Footprints,
+  Star,
+  ChevronRight,
+  Sparkles,
+} from 'lucide-react-native';
 import { BottomNav } from '../components/BottomNav';
 import { RootScreenName } from '../types';
 
@@ -19,10 +34,10 @@ interface HomeScreenProps {
 }
 
 const CATEGORIES = [
-  { label: 'Heritage', icon: '🏛️' },
-  { label: 'Nature', icon: '🌿' },
-  { label: 'Food', icon: '🥢' },
-  { label: 'Adventure', icon: '🥾' },
+  { label: 'Heritage', Icon: Landmark },
+  { label: 'Nature', Icon: Leaf },
+  { label: 'Food', Icon: Utensils },
+  { label: 'Adventure', Icon: Footprints },
 ];
 
 const TRENDING_PLACES = [
@@ -94,14 +109,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
         {/* Top Location & Greeting Header */}
         <View style={styles.headerRow}>
           <View>
             <TouchableOpacity style={styles.locationRow} activeOpacity={0.7}>
-              <Text style={styles.locationPin}>📍</Text>
+              <MapPin size={12} color="#8D5B3E" />
               <Text style={styles.locationText}>Kyoto, Japan</Text>
-              <Text style={styles.locationChevron}>⌄</Text>
+              <ChevronDown size={13} color="#6B726E" />
             </TouchableOpacity>
             <Text style={styles.headerTitle}>Where to next?</Text>
           </View>
@@ -112,7 +128,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               onPress={onOpenSwitcher}
               activeOpacity={0.7}
             >
-              <Text style={styles.themeIcon}>☾</Text>
+              <Moon size={16} color="#3B4540" />
             </TouchableOpacity>
             <TouchableOpacity activeOpacity={0.8}>
               <Image
@@ -129,7 +145,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         <View style={styles.weatherCard}>
           <View style={styles.weatherLeft}>
             <View style={styles.weatherIconCircle}>
-              <Text style={styles.weatherEmoji}>☀️</Text>
+              <Sun size={18} color="#B87A56" />
             </View>
             <View>
               <Text style={styles.weatherTemp}>18°C · Crisp Morning</Text>
@@ -143,7 +159,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
         {/* Search Bar */}
         <View style={styles.searchBar}>
-          <Text style={styles.searchIcon}>🔍</Text>
+          <Search size={16} color="#8B8E89" style={styles.searchIcon} />
           <TextInput
             style={styles.searchInput}
             placeholder="Search cities, temples, or cafés"
@@ -152,7 +168,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             onChangeText={setSearchQuery}
           />
           <TouchableOpacity style={styles.filterBtn} activeOpacity={0.7}>
-            <Text style={styles.filterIcon}>🎛️</Text>
+            <SlidersHorizontal size={15} color="#3B4540" />
           </TouchableOpacity>
         </View>
 
@@ -162,23 +178,23 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.categoriesRow}
         >
-          {CATEGORIES.map((cat) => {
-            const isActive = selectedCategory === cat.label;
+          {CATEGORIES.map(({ label, Icon }) => {
+            const isActive = selectedCategory === label;
             return (
               <TouchableOpacity
-                key={cat.label}
+                key={label}
                 style={[styles.categoryPill, isActive && styles.categoryPillActive]}
-                onPress={() => setSelectedCategory(cat.label)}
+                onPress={() => setSelectedCategory(label)}
                 activeOpacity={0.8}
               >
-                <Text style={styles.categoryIcon}>{cat.icon}</Text>
+                <Icon size={14} color={isActive ? '#FFFFFF' : '#16231D'} />
                 <Text
                   style={[
                     styles.categoryLabel,
                     isActive && styles.categoryLabelActive,
                   ]}
                 >
-                  {cat.label}
+                  {label}
                 </Text>
               </TouchableOpacity>
             );
@@ -203,7 +219,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   <Text style={styles.editorsPickText}>Editor's Pick</Text>
                 </View>
                 <View style={styles.ratingBadge}>
-                  <Text style={styles.ratingStar}>★</Text>
+                  <Star size={12} color="#F59E0B" fill="#F59E0B" />
                   <Text style={styles.ratingValue}>4.9</Text>
                 </View>
               </View>
@@ -276,7 +292,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <Text style={styles.nearbyDistance}>{place.distance}</Text>
                 <Text style={styles.nearbyMeta}>{place.meta}</Text>
               </View>
-              <Text style={styles.nearbyChevron}>›</Text>
+              <ChevronRight size={18} color="#9CA3AF" />
             </TouchableOpacity>
           ))}
         </View>
@@ -286,7 +302,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <View style={styles.plannerTopRow}>
             <Text style={styles.plannerEyebrow}>AI TRIP PLANNER</Text>
             <View style={styles.sparkleCircle}>
-              <Text style={styles.sparkleText}>✦</Text>
+              <Sparkles size={15} color="#FFFFFF" />
             </View>
           </View>
 

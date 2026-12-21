@@ -85,6 +85,7 @@ export const AITripPlannerScreen: React.FC<AITripPlannerScreenProps> = ({
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
         <Text style={styles.title}>Where are we heading?</Text>
         <Text style={styles.subtitle}>

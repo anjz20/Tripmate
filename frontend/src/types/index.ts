@@ -105,4 +105,5 @@ export type RootScreenName =
   | 'AITripPlanner'
   | 'Itinerary'
   | 'Chatbot'
-  | 'Community';
+  | 'Community'
+  | 'Profile';

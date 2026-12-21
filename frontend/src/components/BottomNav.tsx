@@ -23,7 +23,7 @@ const TABS: {
   { name: 'PlaceDetails', label: 'Explore', Icon: Compass },
   { name: 'AITripPlanner', label: 'Plan', Icon: Sparkles },
   { name: 'Community', label: 'Community', Icon: MessageSquare },
-  { name: 'Login', label: 'Profile', Icon: User },
+  { name: 'Profile', label: 'Profile', Icon: User },
 ];
 
 export const BottomNav: React.FC<BottomNavProps> = ({

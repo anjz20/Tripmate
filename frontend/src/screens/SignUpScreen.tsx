@@ -8,6 +8,8 @@ import {
   StyleSheet,
   StatusBar,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { ArrowLeft, Check, Globe, Smartphone } from 'lucide-react-native';
 import { RootScreenName } from '../types';
@@ -40,7 +42,10 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({ onNavigate }) => {
   };
 
   return (
-    <View style={styles.container}>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
       <StatusBar barStyle="dark-content" />
 
       {/* Top Header */}
@@ -59,6 +64,7 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({ onNavigate }) => {
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
         <Text style={styles.title}>Start your travel journal</Text>
         <Text style={styles.subtitle}>
@@ -183,7 +189,7 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({ onNavigate }) => {
           </TouchableOpacity>
         </View>
       </ScrollView>
-    </View>
+    </KeyboardAvoidingView>
   );
 };
 

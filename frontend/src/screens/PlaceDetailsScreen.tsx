@@ -10,10 +10,27 @@ import {
   Share,
   StatusBar,
 } from 'react-native';
+import {
+  ArrowLeft,
+  Heart,
+  Share2,
+  Star,
+  MapPin,
+  Clock,
+  Ticket,
+  Sunrise,
+  Play,
+  Pause,
+  Headphones,
+  ScrollText,
+  Bookmark,
+  Compass,
+} from 'lucide-react-native';
 import { RootScreenName } from '../types';
 
 interface PlaceDetailsScreenProps {
   onNavigate: (screen: RootScreenName, params?: any) => void;
+  onBack?: () => void;
   onOpenSwitcher?: () => void;
   placeId?: string;
 }
@@ -26,6 +43,7 @@ const GALLERY_IMAGES = [
 
 export const PlaceDetailsScreen: React.FC<PlaceDetailsScreenProps> = ({
   onNavigate,
+  onBack,
 }) => {
   const [isFavorited, setIsFavorited] = useState(false);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
@@ -59,10 +77,10 @@ export const PlaceDetailsScreen: React.FC<PlaceDetailsScreenProps> = ({
           <View style={styles.heroTopActions}>
             <TouchableOpacity
               style={styles.circleActionBtn}
-              onPress={() => onNavigate('Home')}
+              onPress={() => (onBack ? onBack() : onNavigate('Home'))}
               activeOpacity={0.8}
             >
-              <Text style={styles.circleActionIcon}>←</Text>
+              <ArrowLeft size={18} color="#16231D" />
             </TouchableOpacity>
 
             <View style={styles.heroRightActions}>
@@ -71,16 +89,18 @@ export const PlaceDetailsScreen: React.FC<PlaceDetailsScreenProps> = ({
                 onPress={() => setIsFavorited((prev) => !prev)}
                 activeOpacity={0.8}
               >
-                <Text style={styles.circleActionIcon}>
-                  {isFavorited ? '♥' : '♡'}
-                </Text>
+                <Heart
+                  size={18}
+                  color={isFavorited ? '#B87A56' : '#16231D'}
+                  fill={isFavorited ? '#B87A56' : 'transparent'}
+                />
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.circleActionBtn}
                 onPress={handleShare}
                 activeOpacity={0.8}
               >
-                <Text style={styles.circleActionIcon}>↗</Text>
+                <Share2 size={17} color="#16231D" />
               </TouchableOpacity>
             </View>
           </View>
@@ -93,7 +113,7 @@ export const PlaceDetailsScreen: React.FC<PlaceDetailsScreenProps> = ({
               <Text style={styles.unescoText}>UNESCO Heritage</Text>
             </View>
             <View style={styles.ratingRow}>
-              <Text style={styles.ratingStar}>★</Text>
+              <Star size={13} color="#D97706" fill="#D97706" />
               <Text style={styles.ratingScore}>4.9</Text>
               <Text style={styles.ratingCount}>(2,430 reviews)</Text>
             </View>
@@ -102,7 +122,7 @@ export const PlaceDetailsScreen: React.FC<PlaceDetailsScreenProps> = ({
           {/* Title & Address */}
           <Text style={styles.title}>Kiyomizu-dera Temple</Text>
           <View style={styles.addressRow}>
-            <Text style={styles.addressPin}>📍</Text>
+            <MapPin size={13} color="#8D5B3E" />
             <Text style={styles.addressText}>
               1-294 Kiyomizu, Higashiyama Ward, Kyoto
             </Text>
@@ -111,17 +131,17 @@ export const PlaceDetailsScreen: React.FC<PlaceDetailsScreenProps> = ({
           {/* 3-Column Info Cards */}
           <View style={styles.infoGrid}>
             <View style={styles.infoCard}>
-              <Text style={styles.infoIcon}>🕒</Text>
+              <Clock size={15} color="#133C2D" style={styles.infoIcon} />
               <Text style={styles.infoLabel}>Hours</Text>
               <Text style={styles.infoValue}>06:00–18:00</Text>
             </View>
             <View style={styles.infoCard}>
-              <Text style={styles.infoIcon}>🎫</Text>
+              <Ticket size={15} color="#133C2D" style={styles.infoIcon} />
               <Text style={styles.infoLabel}>Entry fee</Text>
               <Text style={styles.infoValue}>¥400</Text>
             </View>
             <View style={styles.infoCard}>
-              <Text style={styles.infoIcon}>🌅</Text>
+              <Sunrise size={15} color="#133C2D" style={styles.infoIcon} />
               <Text style={styles.infoLabel}>Best time</Text>
               <Text style={styles.infoValue}>06:30 AM</Text>
             </View>
@@ -135,9 +155,11 @@ export const PlaceDetailsScreen: React.FC<PlaceDetailsScreenProps> = ({
           >
             <View style={styles.audioLeft}>
               <View style={styles.playCircle}>
-                <Text style={styles.playIcon}>
-                  {isPlayingAudio ? '❚❚' : '▶'}
-                </Text>
+                {isPlayingAudio ? (
+                  <Pause size={14} color="#FFFFFF" fill="#FFFFFF" />
+                ) : (
+                  <Play size={14} color="#FFFFFF" fill="#FFFFFF" />
+                )}
               </View>
               <View>
                 <Text style={styles.audioTitle}>Audio Field Guide</Text>
@@ -146,7 +168,7 @@ export const PlaceDetailsScreen: React.FC<PlaceDetailsScreenProps> = ({
                 </Text>
               </View>
             </View>
-            <Text style={styles.headphoneIcon}>🎧</Text>
+            <Headphones size={18} color="#133C2D" />
           </TouchableOpacity>
 
           {/* About the destination */}
@@ -159,7 +181,10 @@ export const PlaceDetailsScreen: React.FC<PlaceDetailsScreenProps> = ({
 
           {/* History & facts */}
           <View style={styles.historyCard}>
-            <Text style={styles.historyTitle}>📜 History & facts</Text>
+            <View style={styles.historyHeaderRow}>
+              <ScrollText size={16} color="#8D5B3E" />
+              <Text style={styles.historyTitle}>History & facts</Text>
+            </View>
             <Text style={styles.historyBullet}>
               • Founded in 778 AD beside the Otowa Waterfall.
             </Text>
@@ -222,7 +247,8 @@ export const PlaceDetailsScreen: React.FC<PlaceDetailsScreenProps> = ({
           }}
           activeOpacity={0.9}
         >
-          <Text style={styles.addBtnText}>🔖  Add to Itinerary</Text>
+          <Bookmark size={15} color="#FFFFFF" />
+          <Text style={styles.addBtnText}>Add to Itinerary</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -230,7 +256,8 @@ export const PlaceDetailsScreen: React.FC<PlaceDetailsScreenProps> = ({
           onPress={() => Alert.alert('Navigation', 'Opening route to Kiyomizu-dera Temple...')}
           activeOpacity={0.85}
         >
-          <Text style={styles.navBtnText}>🧭  Navigate</Text>
+          <Compass size={15} color="#16231D" />
+          <Text style={styles.navBtnText}>Navigate</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -422,12 +449,17 @@ const styles = StyleSheet.create({
     borderColor: '#ECE8DF',
     marginBottom: 20,
   },
+  historyHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 10,
+  },
   historyTitle: {
     fontSize: 16,
     fontWeight: '700',
     color: '#16231D',
     fontFamily: 'serif',
-    marginBottom: 10,
   },
   historyBullet: {
     fontSize: 12,
@@ -513,6 +545,8 @@ const styles = StyleSheet.create({
   },
   addBtn: {
     flex: 1.5,
+    flexDirection: 'row',
+    gap: 8,
     backgroundColor: '#133C2D',
     borderRadius: 24,
     height: 46,
@@ -526,6 +560,8 @@ const styles = StyleSheet.create({
   },
   navBtn: {
     flex: 1,
+    flexDirection: 'row',
+    gap: 6,
     backgroundColor: '#FFFFFF',
     borderRadius: 24,
     height: 46,

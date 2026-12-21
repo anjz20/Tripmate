@@ -8,3 +8,4 @@ export * from './AITripPlannerScreen';
 export * from './ItineraryScreen';
 export * from './ChatbotScreen';
 export * from './CommunityScreen';
+export * from './ProfileScreen';

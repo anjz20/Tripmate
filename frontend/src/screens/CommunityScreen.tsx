@@ -64,6 +64,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
         {/* Top Header */}
         <View style={styles.headerRow}>

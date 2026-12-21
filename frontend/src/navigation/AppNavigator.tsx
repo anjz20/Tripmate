@@ -12,6 +12,7 @@ import {
   ItineraryScreen,
   ChatbotScreen,
   CommunityScreen,
+  ProfileScreen,
 } from '../screens';
 import { ScreenSwitcherModal } from '../components/ScreenSwitcherModal';
 import { colors } from '../theme';
@@ -79,6 +80,7 @@ export const AppNavigator: React.FC = () => {
         return (
           <PlaceDetailsScreen
             onNavigate={navigate}
+            onBack={goBack}
             onOpenSwitcher={() => setIsSwitcherOpen(true)}
             placeId={screenParams?.placeId || 'barabati-fort'}
           />
@@ -107,6 +109,13 @@ export const AppNavigator: React.FC = () => {
       case 'Community':
         return (
           <CommunityScreen
+            onNavigate={navigate}
+            onOpenSwitcher={() => setIsSwitcherOpen(true)}
+          />
+        );
+      case 'Profile':
+        return (
+          <ProfileScreen
             onNavigate={navigate}
             onOpenSwitcher={() => setIsSwitcherOpen(true)}
           />
