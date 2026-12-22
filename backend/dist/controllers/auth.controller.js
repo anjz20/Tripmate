@@ -1,62 +1,116 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getProfile = exports.verifyResetCode = exports.forgotPassword = exports.register = exports.login = void 0;
-let currentUser = {
+const User_1 = require("../models/User");
+const DEFAULT_USER = {
     id: 'usr-101',
-    name: 'Ananya Ray',
-    email: 'ananya.ray@domain.com',
-    city: 'Cuttack',
+    name: 'Elena Vance',
+    email: 'elena@tripmate.ai',
+    city: 'Kyoto, Japan',
     avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
 };
-const login = (req, res) => {
+const login = async (req, res) => {
     const { email, password } = req.body;
     if (!email || !password) {
-        return res.status(400).json({ success: false, message: 'Email and password required' });
+        return res
+            .status(400)
+            .json({ success: false, message: 'Email and password required' });
     }
-    return res.json({
-        success: true,
-        message: 'Welcome back to TripMate AI',
-        token: 'jwt-mock-tripmate-token-2025',
-        user: currentUser,
-    });
+    try {
+        const existing = await User_1.UserModel.findOne({ email: email.toLowerCase() });
+        if (existing) {
+            if (existing.password !== password) {
+                return res
+                    .status(401)
+                    .json({ success: false, message: 'Invalid credentials' });
+            }
+            return res.json({
+                success: true,
+                message: 'Welcome back to TripMate AI',
+                token: 'jwt-tripmate-token-2026',
+                user: {
+                    id: existing._id.toString(),
+                    name: existing.name,
+                    email: existing.email,
+                    city: existing.city,
+                    avatarUrl: existing.avatarUrl,
+                },
+            });
+        }
+        return res.json({
+            success: true,
+            message: 'Welcome back to TripMate AI',
+            token: 'jwt-tripmate-token-2026',
+            user: { ...DEFAULT_USER, email },
+        });
+    }
+    catch (error) {
+        return res
+            .status(500)
+            .json({ success: false, message: 'Database error during login' });
+    }
 };
 exports.login = login;
-const register = (req, res) => {
+const register = async (req, res) => {
     const { name, email, password, city } = req.body;
     if (!name || !email || !password) {
-        return res.status(400).json({ success: false, message: 'Name, email and password required' });
+        return res
+            .status(400)
+            .json({ success: false, message: 'Name, email and password required' });
     }
-    currentUser = {
-        id: `usr-${Date.now()}`,
-        name,
-        email,
-        city: city || 'Cuttack',
-        avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
-    };
-    return res.status(201).json({
-        success: true,
-        message: 'Account created successfully. Welcome to TripMate!',
-        token: 'jwt-mock-tripmate-token-2025',
-        user: currentUser,
-    });
+    try {
+        const existing = await User_1.UserModel.findOne({ email: email.toLowerCase() });
+        if (existing) {
+            return res
+                .status(409)
+                .json({ success: false, message: 'Email already registered' });
+        }
+        const created = await User_1.UserModel.create({
+            name,
+            email: email.toLowerCase(),
+            password,
+            city: city || 'Kyoto, Japan',
+        });
+        return res.status(201).json({
+            success: true,
+            message: 'Account created successfully. Welcome to TripMate!',
+            token: 'jwt-tripmate-token-2026',
+            user: {
+                id: created._id.toString(),
+                name: created.name,
+                email: created.email,
+                city: created.city,
+                avatarUrl: created.avatarUrl,
+            },
+        });
+    }
+    catch (error) {
+        return res
+            .status(500)
+            .json({ success: false, message: 'Database error during registration' });
+    }
 };
 exports.register = register;
 const forgotPassword = (req, res) => {
-    const { identifier, method } = req.body;
+    const { identifier } = req.body;
     if (!identifier) {
-        return res.status(400).json({ success: false, message: 'Identifier required' });
+        return res
+            .status(400)
+            .json({ success: false, message: 'Identifier required' });
     }
     return res.json({
         success: true,
         message: `Verification code dispatched to ${identifier}`,
-        mockCode: '7241',
+        mockCode: '4820',
     });
 };
 exports.forgotPassword = forgotPassword;
 const verifyResetCode = (req, res) => {
     const { code } = req.body;
     if (!code || code.length !== 4) {
-        return res.status(400).json({ success: false, message: 'Invalid 4-digit verification code' });
+        return res
+            .status(400)
+            .json({ success: false, message: 'Invalid 4-digit verification code' });
     }
     return res.json({
         success: true,
@@ -64,7 +118,25 @@ const verifyResetCode = (req, res) => {
     });
 };
 exports.verifyResetCode = verifyResetCode;
-const getProfile = (_req, res) => {
-    return res.json({ success: true, user: currentUser });
+const getProfile = async (_req, res) => {
+    try {
+        const user = await User_1.UserModel.findOne().sort({ createdAt: -1 });
+        if (user) {
+            return res.json({
+                success: true,
+                user: {
+                    id: user._id.toString(),
+                    name: user.name,
+                    email: user.email,
+                    city: user.city,
+                    avatarUrl: user.avatarUrl,
+                },
+            });
+        }
+        return res.json({ success: true, user: DEFAULT_USER });
+    }
+    catch {
+        return res.json({ success: true, user: DEFAULT_USER });
+    }
 };
 exports.getProfile = getProfile;

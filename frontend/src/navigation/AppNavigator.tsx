@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View, StyleSheet } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, StyleSheet, BackHandler } from 'react-native';
 import { RootScreenName } from '../types';
 import {
   SplashScreen,
@@ -13,6 +13,9 @@ import {
   ChatbotScreen,
   CommunityScreen,
   ProfileScreen,
+  MapScreen,
+  FilterScreen,
+  SearchScreen,
 } from '../screens';
 import { ScreenSwitcherModal } from '../components/ScreenSwitcherModal';
 import { colors } from '../theme';
@@ -38,6 +41,25 @@ export const AppNavigator: React.FC = () => {
       setCurrentScreen('Home');
     }
   };
+
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener(
+      'hardwareBackPress',
+      () => {
+        if (history.length > 0) {
+          goBack();
+          return true;
+        }
+        if (currentScreen !== 'Home' && currentScreen !== 'Splash') {
+          setCurrentScreen('Home');
+          return true;
+        }
+        return false;
+      }
+    );
+
+    return () => subscription.remove();
+  }, [history, currentScreen]);
 
   const renderScreen = () => {
     switch (currentScreen) {
@@ -120,6 +142,12 @@ export const AppNavigator: React.FC = () => {
             onOpenSwitcher={() => setIsSwitcherOpen(true)}
           />
         );
+      case 'Map':
+        return <MapScreen onNavigate={navigate} onBack={goBack} />;
+      case 'Filter':
+        return <FilterScreen onNavigate={navigate} onBack={goBack} />;
+      case 'Search':
+        return <SearchScreen onNavigate={navigate} onBack={goBack} />;
       default:
         return (
           <HomeScreen

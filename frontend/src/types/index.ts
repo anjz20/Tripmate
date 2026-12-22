@@ -106,4 +106,7 @@ export type RootScreenName =
   | 'Itinerary'
   | 'Chatbot'
   | 'Community'
-  | 'Profile';
+  | 'Profile'
+  | 'Map'
+  | 'Filter'
+  | 'Search';

@@ -4,5 +4,7 @@ const express_1 = require("express");
 const places_controller_1 = require("../controllers/places.controller");
 const router = (0, express_1.Router)();
 router.get('/', places_controller_1.getPlaces);
+router.get('/nearby', places_controller_1.getNearbyPlaces);
+router.get('/search', places_controller_1.searchPlaces);
 router.get('/:id', places_controller_1.getPlaceById);
 exports.default = router;

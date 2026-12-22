@@ -2,6 +2,7 @@ import React from 'react';
 import {
   View,
   Text,
+  Image,
   StyleSheet,
   ImageBackground,
   TouchableOpacity,
@@ -36,7 +37,11 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
             activeOpacity={0.8}
           >
             <View style={styles.compassBadge}>
-              <Text style={styles.compassIcon}>🧭</Text>
+              <Image
+                source={require('../assets/logo.jpg')}
+                style={styles.logoImage}
+                resizeMode="cover"
+              />
             </View>
             <Text style={styles.brandTitle}>TripMate AI</Text>
           </TouchableOpacity>
@@ -107,15 +112,17 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   compassBadge: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: '#F5F3EE',
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  compassIcon: {
-    fontSize: 16,
+  logoImage: {
+    width: 38,
+    height: 38,
   },
   brandTitle: {
     fontSize: 19,

@@ -1,19 +1,19 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
-  TextInput,
   TouchableOpacity,
   ScrollView,
   Image,
   StyleSheet,
   ImageBackground,
   StatusBar,
+  Platform,
+  ActivityIndicator,
 } from 'react-native';
 import {
   MapPin,
   ChevronDown,
-  Moon,
   Sun,
   Search,
   SlidersHorizontal,
@@ -95,12 +95,44 @@ const RECENTLY_VIEWED = [
   },
 ];
 
+const API_BASE = Platform.select({
+  android: 'http://10.0.2.2:5000/api',
+  ios: 'http://localhost:5000/api',
+  default: 'http://localhost:5000/api',
+});
+
 export const HomeScreen: React.FC<HomeScreenProps> = ({
   onNavigate,
-  onOpenSwitcher,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState('Heritage');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [places, setPlaces] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    const fetchPlaces = async () => {
+      try {
+        const res = await fetch(`${API_BASE}/places`);
+        const data = await res.json();
+        if (active && data.success && Array.isArray(data.places)) {
+          setPlaces(data.places);
+        }
+      } catch {
+        // keep empty if offline
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    fetchPlaces();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const heroPlace = places[0];
+  const trendingPlaces = places.slice(1, 3);
+  const nearbyPlaces = places.slice(3, 5);
+  const recentPlaces = places.slice(0, 2);
 
   return (
     <View style={styles.container}>
@@ -114,7 +146,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         {/* Top Location & Greeting Header */}
         <View style={styles.headerRow}>
           <View>
-            <TouchableOpacity style={styles.locationRow} activeOpacity={0.7}>
+            <TouchableOpacity
+              style={styles.locationRow}
+              onPress={() => onNavigate('Map')}
+              activeOpacity={0.75}
+            >
               <MapPin size={12} color="#8D5B3E" />
               <Text style={styles.locationText}>Kyoto, Japan</Text>
               <ChevronDown size={13} color="#6B726E" />
@@ -122,23 +158,17 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <Text style={styles.headerTitle}>Where to next?</Text>
           </View>
 
-          <View style={styles.headerActions}>
-            <TouchableOpacity
-              style={styles.themeBtn}
-              onPress={onOpenSwitcher}
-              activeOpacity={0.7}
-            >
-              <Moon size={16} color="#3B4540" />
-            </TouchableOpacity>
-            <TouchableOpacity activeOpacity={0.8}>
-              <Image
-                source={{
-                  uri: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80',
-                }}
-                style={styles.avatar}
-              />
-            </TouchableOpacity>
-          </View>
+          <TouchableOpacity
+            onPress={() => onNavigate('Profile')}
+            activeOpacity={0.8}
+          >
+            <Image
+              source={{
+                uri: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80',
+              }}
+              style={styles.avatar}
+            />
+          </TouchableOpacity>
         </View>
 
         {/* Weather & Walkability Card */}
@@ -158,19 +188,23 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </View>
 
         {/* Search Bar */}
-        <View style={styles.searchBar}>
+        <TouchableOpacity
+          style={styles.searchBar}
+          onPress={() => onNavigate('Search')}
+          activeOpacity={0.85}
+        >
           <Search size={16} color="#8B8E89" style={styles.searchIcon} />
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Search cities, temples, or cafés"
-            placeholderTextColor="#8B8E89"
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-          />
-          <TouchableOpacity style={styles.filterBtn} activeOpacity={0.7}>
+          <Text style={styles.searchPlaceholder}>
+            Search cities, temples, or cafés
+          </Text>
+          <TouchableOpacity
+            style={styles.filterBtn}
+            onPress={() => onNavigate('Filter')}
+            activeOpacity={0.7}
+          >
             <SlidersHorizontal size={15} color="#3B4540" />
           </TouchableOpacity>
-        </View>
+        </TouchableOpacity>
 
         {/* Category Filter Pills */}
         <ScrollView
@@ -376,17 +410,10 @@ const styles = StyleSheet.create({
     gap: 4,
     marginBottom: 2,
   },
-  locationPin: {
-    fontSize: 11,
-  },
   locationText: {
     fontSize: 12,
     color: '#6B726E',
     fontWeight: '500',
-  },
-  locationChevron: {
-    fontSize: 12,
-    color: '#6B726E',
   },
   headerTitle: {
     fontSize: 28,
@@ -394,27 +421,10 @@ const styles = StyleSheet.create({
     color: '#16231D',
     fontFamily: 'serif',
   },
-  headerActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  themeBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: '#EFECE6',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  themeIcon: {
-    fontSize: 16,
-    color: '#3B4540',
-  },
   avatar: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
   },
   weatherCard: {
     flexDirection: 'row',
@@ -476,6 +486,11 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 13,
     color: '#16231D',
+  },
+  searchPlaceholder: {
+    flex: 1,
+    fontSize: 13,
+    color: '#8B8E89',
   },
   filterBtn: {
     width: 36,

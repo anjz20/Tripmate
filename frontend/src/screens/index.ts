@@ -9,3 +9,6 @@ export * from './ItineraryScreen';
 export * from './ChatbotScreen';
 export * from './CommunityScreen';
 export * from './ProfileScreen';
+export * from './MapScreen';
+export * from './FilterScreen';
+export * from './SearchScreen';

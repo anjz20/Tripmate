@@ -3,6 +3,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import apiRouter from './routes';
 import { connectDB } from './config/db';
+import { seedPlacesIfEmpty } from './data/seedPlaces';
 
 dotenv.config();
 
@@ -31,6 +32,7 @@ app.use((_req: Request, res: Response) => {
 
 const startServer = async () => {
   await connectDB();
+  await seedPlacesIfEmpty();
 
   app.listen(PORT, () => {
     console.log(`🌿 TripMate AI Server is running smoothly on http://localhost:${PORT}`);
